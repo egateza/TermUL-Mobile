@@ -2759,4 +2759,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importRejectInvalid => 'Invalid profile data';
+
+  @override
+  String get hostLastUsedJustNow => 'Last used a few seconds ago';
+
+  @override
+  String hostLastUsedSeconds(int count) {
+    return 'Last used $count seconds ago';
+  }
+
+  @override
+  String hostLastUsedMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count minutes', one: '1 minute');
+    return 'Last used $_temp0 ago';
+  }
+
+  @override
+  String hostLastUsedHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count hours', one: '1 hour');
+    return 'Last used $_temp0 ago';
+  }
+
+  @override
+  String hostLastUsedAt(String time) {
+    return 'Last used $time';
+  }
+
+  @override
+  String get snippetsManage => 'Manage snippets';
+
+  @override
+  String get snippetsImport => 'Import snippets';
+
+  @override
+  String get snippetsExport => 'Export snippets';
+
+  @override
+  String get snippetsExportSaved => 'Snippets saved to the device';
+
+  @override
+  String get snippetsExportFailed => 'Snippets could not be exported. Try again.';
+
+  @override
+  String snippetsImportDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count snippets', one: '1 snippet');
+    return '$_temp0 imported';
+  }
+
+  @override
+  String get snippetsImportFailed => 'The snippet file is invalid or could not be read.';
+
+  @override
+  String sessionGroupAllLabel(int count) {
+    return 'All sessions, $count more';
+  }
+
+  @override
+  String sessionGroupAllTitle(int count) {
+    return 'All sessions ($count)';
+  }
 }

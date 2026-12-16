@@ -136,6 +136,21 @@ void main() {
       expect(find.text('Terakhir digunakan 2020-01-02 09:19:33'), findsOneWidget);
     });
 
+    testWidgets('HostRow: waktu penggunaan ikut bahasa (English)', (tester) async {
+      Future<void> row(DateTime time) => pumpApp(
+        tester,
+        SizedBox(
+          width: 360,
+          child: HostRow(name: 'app-01', target: 'deploy@192.0.2.1', lastUsedAt: time, onPressed: () {}),
+        ),
+        locale: const Locale('en'),
+      );
+      await row(DateTime.now().subtract(const Duration(minutes: 5)));
+      expect(find.text('Last used 5 minutes ago'), findsOneWidget);
+      await row(DateTime.now().subtract(const Duration(hours: 1, minutes: 2)));
+      expect(find.text('Last used 1 hour ago'), findsOneWidget);
+    });
+
     testWidgets('HostRow punya satu nama semantik berisi nama, alamat, dan status', (tester) async {
       await pumpApp(
         tester,

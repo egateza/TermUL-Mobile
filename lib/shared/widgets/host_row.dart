@@ -50,7 +50,7 @@ class HostRow extends StatelessWidget {
       HostStatus.busy => (l.statusBusy, TermulPalette.accent, HostStatus.busy),
       HostStatus.idle || null => (l.hostStatusNotChecked, TermulPalette.inkMuted, HostStatus.idle),
     };
-    final text = lastUsedAt == null ? defaultText : _lastUsedLabel(lastUsedAt!, DateTime.now());
+    final text = lastUsedAt == null ? defaultText : _lastUsedLabel(l, lastUsedAt!, DateTime.now());
     return Semantics(
       customSemanticsActions: {
         if (onLongPress != null && actionsLabel != null) CustomSemanticsAction(label: actionsLabel!): onLongPress!,
@@ -91,7 +91,12 @@ class HostRow extends StatelessWidget {
                           ),
                           if (favorite) ...[
                             const SizedBox(width: TermulSpacing.space2),
-                            const TermulIcon(TermulIconName.favorite, size: 14, color: TermulPalette.accent, filled: true),
+                            const TermulIcon(
+                              TermulIconName.favorite,
+                              size: 14,
+                              color: TermulPalette.accent,
+                              filled: true,
+                            ),
                           ],
                         ],
                       ),
@@ -126,23 +131,19 @@ class HostRow extends StatelessWidget {
     );
   }
 
-  String _lastUsedLabel(DateTime usedAt, DateTime now) {
+  String _lastUsedLabel(AppLocalizations l, DateTime usedAt, DateTime now) {
     final elapsed = now.difference(usedAt);
     final value = elapsed.isNegative ? Duration.zero : elapsed;
-    String relative;
     if (value.inSeconds < 60) {
       final seconds = value.inSeconds;
-      relative = seconds <= 1 ? 'beberapa detik yang lalu' : '$seconds detik yang lalu';
-    } else if (value.inMinutes < 60) {
-      relative = '${value.inMinutes} menit yang lalu';
-    } else if (value.inHours < 24) {
-      relative = '${value.inHours} jam yang lalu';
-    } else {
-      final local = usedAt.toLocal();
-      String two(int n) => n.toString().padLeft(2, '0');
-      relative =
-          '${local.year}-${two(local.month)}-${two(local.day)} ${two(local.hour)}:${two(local.minute)}:${two(local.second)}';
+      return seconds <= 1 ? l.hostLastUsedJustNow : l.hostLastUsedSeconds(seconds);
     }
-    return 'Terakhir digunakan $relative';
+    if (value.inMinutes < 60) return l.hostLastUsedMinutes(value.inMinutes);
+    if (value.inHours < 24) return l.hostLastUsedHours(value.inHours);
+    final local = usedAt.toLocal();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return l.hostLastUsedAt(
+      '${local.year}-${two(local.month)}-${two(local.day)} ${two(local.hour)}:${two(local.minute)}:${two(local.second)}',
+    );
   }
 }

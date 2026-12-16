@@ -471,7 +471,7 @@ class _OverflowButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onPressed: onTap,
-    semanticLabel: 'Semua sesi, $count lainnya',
+    semanticLabel: AppLocalizations.of(context).sessionGroupAllLabel(count),
     builder: (context, pressed) => Container(
       height: 44,
       padding: const EdgeInsets.symmetric(horizontal: TermulSpacing.space3),
@@ -532,7 +532,7 @@ class _AllGroupSessions extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Semua sesi (${members.length})',
+                    l.sessionGroupAllTitle(members.length),
                     style: TermulText.h2.copyWith(color: TermulPalette.ink),
                   ),
                 ),

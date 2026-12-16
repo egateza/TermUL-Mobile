@@ -154,23 +154,24 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
   }
 
   Future<void> _export() async {
+    final l = AppLocalizations.of(context);
     var destination = '';
     await showTermulActions(
       context,
-      title: 'Ekspor snippet',
+      title: l.snippetsExport,
       actions: [
         SheetAction(
-          label: 'Bagikan',
+          label: l.exportConfirm,
           icon: TermulIconName.upload,
           primary: true,
           onSelected: () => destination = 'share',
         ),
         SheetAction(
-          label: 'Simpan ke perangkat',
+          label: l.exportSaveToDevice,
           icon: TermulIconName.download,
           onSelected: () => destination = 'device',
         ),
-        SheetAction(label: 'Batal', onSelected: () {}),
+        SheetAction(label: l.actionCancel, onSelected: () {}),
       ],
     );
     if (destination.isEmpty || !mounted) return;
@@ -183,7 +184,7 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
         final saved = await ref
             .read(deviceDocumentSaverProvider)
             .save(name: name, mimeType: 'application/json', bytes: Uint8List.fromList(utf8.encode(text)));
-        if (saved && mounted) showTermulToast(context, 'Snippet berhasil disimpan ke perangkat');
+        if (saved && mounted) showTermulToast(context, l.snippetsExportSaved);
         return;
       }
 
@@ -195,13 +196,14 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
       await file.writeAsString(text, encoding: utf8, flush: true);
       await ref
           .read(fileSharerProvider)
-          .shareFile(path: file.path, name: name, mimeType: 'application/json', title: 'Ekspor snippet');
+          .shareFile(path: file.path, name: name, mimeType: 'application/json', title: l.snippetsExport);
     } on Object {
-      if (mounted) setState(() => _error = 'Snippet tidak bisa diekspor. Coba lagi.');
+      if (mounted) setState(() => _error = l.snippetsExportFailed);
     }
   }
 
   Future<void> _import() async {
+    final l = AppLocalizations.of(context);
     try {
       final file = await openFile();
       if (file == null) return;
@@ -236,26 +238,30 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
           ),
         );
       }
-      if (mounted) showTermulToast(context, 'Impor ${incoming.snippets.length} snippet selesai');
+      if (mounted) showTermulToast(context, l.snippetsImportDone(incoming.snippets.length));
     } on Object {
-      if (mounted) setState(() => _error = 'Berkas snippet tidak valid atau gagal dibaca.');
+      if (mounted) setState(() => _error = l.snippetsImportFailed);
     }
   }
 
   Future<void> _manage(List<Snippet> all) => showTermulActions(
     context,
-    title: 'Kelola snippet',
+    title: AppLocalizations.of(context).snippetsManage,
     actions: [
       if (all.length > 1)
         SheetAction(
-          label: _sorting ? 'Selesai mengurutkan' : 'Urutkan snippet',
+          label: _sorting ? AppLocalizations.of(context).snippetsSortDone : AppLocalizations.of(context).snippetsSort,
           icon: _sorting ? TermulIconName.check : TermulIconName.sort,
           onSelected: () => setState(() => _sorting = !_sorting),
         ),
-      SheetAction(label: 'Impor snippet', icon: TermulIconName.download, onSelected: _import),
-      SheetAction(label: 'Ekspor snippet', icon: TermulIconName.upload, onSelected: _export),
       SheetAction(
-        label: 'Kelola kategori',
+        label: AppLocalizations.of(context).snippetsImport,
+        icon: TermulIconName.download,
+        onSelected: _import,
+      ),
+      SheetAction(label: AppLocalizations.of(context).snippetsExport, icon: TermulIconName.upload, onSelected: _export),
+      SheetAction(
+        label: AppLocalizations.of(context).snippetsManageCategories,
         icon: TermulIconName.edit,
         onSelected: () => showSnippetCategoryManager(context),
       ),
@@ -332,7 +338,11 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
                       child: Text(l.navSnippets, style: TermulText.h1.copyWith(color: TermulPalette.ink)),
                     ),
                   ),
-                  TermulIconButton(icon: TermulIconName.moreVertical, label: 'Kelola snippet', onPressed: () => _manage(all)),
+                  TermulIconButton(
+                    icon: TermulIconName.moreVertical,
+                    label: l.snippetsManage,
+                    onPressed: () => _manage(all),
+                  ),
                   const SizedBox(width: TermulSpacing.space3),
                   TermulIconButton(
                     icon: TermulIconName.add,
@@ -600,7 +610,11 @@ class _SortRow extends StatelessWidget {
               padding: EdgeInsets.only(right: TermulSpacing.space2),
               child: TermulIcon(TermulIconName.favorite, size: 16, color: TermulPalette.accent, filled: true),
             ),
-          TermulIconButton(icon: TermulIconName.delete, label: l.snippetDeleteLabel(snippet.title), onPressed: onDelete),
+          TermulIconButton(
+            icon: TermulIconName.delete,
+            label: l.snippetDeleteLabel(snippet.title),
+            onPressed: onDelete,
+          ),
         ],
       ),
     );

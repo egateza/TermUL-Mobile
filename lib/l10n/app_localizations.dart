@@ -4723,6 +4723,90 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Isi profil tidak valid'**
   String get importRejectInvalid;
+
+  /// Waktu terakhir host dipakai, kurang dari 2 detik.
+  ///
+  /// In id, this message translates to:
+  /// **'Terakhir digunakan beberapa detik yang lalu'**
+  String get hostLastUsedJustNow;
+
+  /// Waktu terakhir host dipakai, dalam detik (2-59).
+  ///
+  /// In id, this message translates to:
+  /// **'Terakhir digunakan {count} detik yang lalu'**
+  String hostLastUsedSeconds(int count);
+
+  /// Waktu terakhir host dipakai, dalam menit.
+  ///
+  /// In id, this message translates to:
+  /// **'Terakhir digunakan {count} menit yang lalu'**
+  String hostLastUsedMinutes(int count);
+
+  /// Waktu terakhir host dipakai, dalam jam.
+  ///
+  /// In id, this message translates to:
+  /// **'Terakhir digunakan {count} jam yang lalu'**
+  String hostLastUsedHours(int count);
+
+  /// Waktu terakhir host dipakai, 24 jam atau lebih; time berformat 2026-10-27 17:16:08.
+  ///
+  /// In id, this message translates to:
+  /// **'Terakhir digunakan {time}'**
+  String hostLastUsedAt(String time);
+
+  /// Tombol dan judul sheet kelola snippet.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola snippet'**
+  String get snippetsManage;
+
+  /// Aksi impor snippet dari berkas.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor snippet'**
+  String get snippetsImport;
+
+  /// Aksi dan judul sheet ekspor snippet.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor snippet'**
+  String get snippetsExport;
+
+  /// Toast setelah berkas ekspor snippet disimpan.
+  ///
+  /// In id, this message translates to:
+  /// **'Snippet berhasil disimpan ke perangkat'**
+  String get snippetsExportSaved;
+
+  /// Galat ekspor snippet.
+  ///
+  /// In id, this message translates to:
+  /// **'Snippet tidak bisa diekspor. Coba lagi.'**
+  String get snippetsExportFailed;
+
+  /// Toast setelah impor snippet.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor {count} snippet selesai'**
+  String snippetsImportDone(int count);
+
+  /// Galat impor snippet.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas snippet tidak valid atau gagal dibaca.'**
+  String get snippetsImportFailed;
+
+  /// Label pembaca layar tombol overflow grup sesi.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua sesi, {count} lainnya'**
+  String sessionGroupAllLabel(int count);
+
+  /// Judul sheet semua sesi di grup.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua sesi ({count})'**
+  String sessionGroupAllTitle(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

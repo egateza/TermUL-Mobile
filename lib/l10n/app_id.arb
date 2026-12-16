@@ -3911,5 +3911,96 @@
   "importRejectInvalid": "Isi profil tidak valid",
   "@importRejectInvalid": {
     "description": "Sebab satu entri impor ditolak: field wajib kosong, tipe salah, atau nilai di luar batas."
+  },
+  "hostLastUsedJustNow": "Terakhir digunakan beberapa detik yang lalu",
+  "@hostLastUsedJustNow": {
+    "description": "Waktu terakhir host dipakai, kurang dari 2 detik."
+  },
+  "hostLastUsedSeconds": "Terakhir digunakan {count} detik yang lalu",
+  "@hostLastUsedSeconds": {
+    "description": "Waktu terakhir host dipakai, dalam detik (2-59).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hostLastUsedMinutes": "Terakhir digunakan {count} menit yang lalu",
+  "@hostLastUsedMinutes": {
+    "description": "Waktu terakhir host dipakai, dalam menit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hostLastUsedHours": "Terakhir digunakan {count} jam yang lalu",
+  "@hostLastUsedHours": {
+    "description": "Waktu terakhir host dipakai, dalam jam.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hostLastUsedAt": "Terakhir digunakan {time}",
+  "@hostLastUsedAt": {
+    "description": "Waktu terakhir host dipakai, 24 jam atau lebih; time berformat 2026-10-27 17:16:08.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "snippetsManage": "Kelola snippet",
+  "@snippetsManage": {
+    "description": "Tombol dan judul sheet kelola snippet."
+  },
+  "snippetsImport": "Impor snippet",
+  "@snippetsImport": {
+    "description": "Aksi impor snippet dari berkas."
+  },
+  "snippetsExport": "Ekspor snippet",
+  "@snippetsExport": {
+    "description": "Aksi dan judul sheet ekspor snippet."
+  },
+  "snippetsExportSaved": "Snippet berhasil disimpan ke perangkat",
+  "@snippetsExportSaved": {
+    "description": "Toast setelah berkas ekspor snippet disimpan."
+  },
+  "snippetsExportFailed": "Snippet tidak bisa diekspor. Coba lagi.",
+  "@snippetsExportFailed": {
+    "description": "Galat ekspor snippet."
+  },
+  "snippetsImportDone": "Impor {count} snippet selesai",
+  "@snippetsImportDone": {
+    "description": "Toast setelah impor snippet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "snippetsImportFailed": "Berkas snippet tidak valid atau gagal dibaca.",
+  "@snippetsImportFailed": {
+    "description": "Galat impor snippet."
+  },
+  "sessionGroupAllLabel": "Semua sesi, {count} lainnya",
+  "@sessionGroupAllLabel": {
+    "description": "Label pembaca layar tombol overflow grup sesi.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionGroupAllTitle": "Semua sesi ({count})",
+  "@sessionGroupAllTitle": {
+    "description": "Judul sheet semua sesi di grup.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

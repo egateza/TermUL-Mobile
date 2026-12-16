@@ -771,5 +771,19 @@
   "importErrorNoProfiles": "The file has no \"profiles\" list.",
   "importRejectNotObject": "Entry is not an object",
   "importRejectDuplicateId": "Duplicate id in the file",
-  "importRejectInvalid": "Invalid profile data"
+  "importRejectInvalid": "Invalid profile data",
+  "hostLastUsedJustNow": "Last used a few seconds ago",
+  "hostLastUsedSeconds": "Last used {count} seconds ago",
+  "hostLastUsedMinutes": "Last used {count, plural, =1{1 minute} other{{count} minutes}} ago",
+  "hostLastUsedHours": "Last used {count, plural, =1{1 hour} other{{count} hours}} ago",
+  "hostLastUsedAt": "Last used {time}",
+  "snippetsManage": "Manage snippets",
+  "snippetsImport": "Import snippets",
+  "snippetsExport": "Export snippets",
+  "snippetsExportSaved": "Snippets saved to the device",
+  "snippetsExportFailed": "Snippets could not be exported. Try again.",
+  "snippetsImportDone": "{count, plural, =1{1 snippet} other{{count} snippets}} imported",
+  "snippetsImportFailed": "The snippet file is invalid or could not be read.",
+  "sessionGroupAllLabel": "All sessions, {count} more",
+  "sessionGroupAllTitle": "All sessions ({count})"
 }

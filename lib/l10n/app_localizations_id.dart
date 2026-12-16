@@ -2666,4 +2666,60 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get importRejectInvalid => 'Isi profil tidak valid';
+
+  @override
+  String get hostLastUsedJustNow => 'Terakhir digunakan beberapa detik yang lalu';
+
+  @override
+  String hostLastUsedSeconds(int count) {
+    return 'Terakhir digunakan $count detik yang lalu';
+  }
+
+  @override
+  String hostLastUsedMinutes(int count) {
+    return 'Terakhir digunakan $count menit yang lalu';
+  }
+
+  @override
+  String hostLastUsedHours(int count) {
+    return 'Terakhir digunakan $count jam yang lalu';
+  }
+
+  @override
+  String hostLastUsedAt(String time) {
+    return 'Terakhir digunakan $time';
+  }
+
+  @override
+  String get snippetsManage => 'Kelola snippet';
+
+  @override
+  String get snippetsImport => 'Impor snippet';
+
+  @override
+  String get snippetsExport => 'Ekspor snippet';
+
+  @override
+  String get snippetsExportSaved => 'Snippet berhasil disimpan ke perangkat';
+
+  @override
+  String get snippetsExportFailed => 'Snippet tidak bisa diekspor. Coba lagi.';
+
+  @override
+  String snippetsImportDone(int count) {
+    return 'Impor $count snippet selesai';
+  }
+
+  @override
+  String get snippetsImportFailed => 'Berkas snippet tidak valid atau gagal dibaca.';
+
+  @override
+  String sessionGroupAllLabel(int count) {
+    return 'Semua sesi, $count lainnya';
+  }
+
+  @override
+  String sessionGroupAllTitle(int count) {
+    return 'Semua sesi ($count)';
+  }
 }
