@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:termul_mobile/app_providers.dart';
 import 'package:termul_mobile/core/models/app_settings.dart';
@@ -18,7 +19,8 @@ import 'streak_screen_test.dart' show Clock, closeSplash, daysAgo, start;
 Future<({NoopReminder reminder, Clock clock, FakeKeepAlive keepAlive, List<AppSettings> saved})> open(
   WidgetTester tester, {
   required StreakRecord record,
-  AppSettings settings = const AppSettings(),
+  // Bahasa dipastikan Indonesia: teks pengingat disusun tanpa BuildContext.
+  AppSettings settings = const AppSettings(language: AppLanguage.id),
   DateTime? now,
 }) async {
   tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
@@ -65,6 +67,18 @@ void main() {
     expect(s.reminder.scheduledAt, DateTime(2026, 10, 15, 20));
     expect(s.reminder.title, 'Api streak menunggu');
     expect(s.reminder.text, 'Buka TermUL hari ini supaya streak tetap menyala.');
+  });
+
+  testWidgets('bahasa diganti: pengingat dijadwalkan ulang dengan teks bahasa baru', (tester) async {
+    final s = await open(tester, record: StreakRecord(streak: Streak(5, daysAgo(1))));
+    final container = ProviderScope.containerOf(tester.element(find.byType(TermulNavBar)));
+    await container
+        .read(appSettingsProvider.notifier)
+        .update(container.read(appSettingsProvider).copyWith(language: AppLanguage.en));
+    await tester.pumpAndSettle();
+    expect(s.reminder.scheduledAt, DateTime(2026, 10, 15, 20));
+    expect(s.reminder.title, 'Your streak flame is waiting');
+    expect(s.reminder.text, 'Open TermUL today to keep your streak lit.');
   });
 
   testWidgets('padam belum dinyalakan: hari ini 20.00; setelah dinyalakan pindah ke besok', (tester) async {

@@ -34,6 +34,16 @@ enum CursorShape {
       values.firstWhere((s) => s.name == name, orElse: () => CursorShape.underline);
 }
 
+/// Bahasa antarmuka (keputusan pemilik 2026-12-16). Bawaan [system]: Indonesia bila bahasa HP Indonesia, selain itu
+/// Inggris. Nilai JSON `system`, `id`, `en`; nilai lain dibaca sebagai [system].
+enum AppLanguage {
+  system,
+  id,
+  en;
+
+  static AppLanguage parse(String? name) => values.firstWhere((s) => s.name == name, orElse: () => AppLanguage.system);
+}
+
 /// Pengaturan tampilan terminal. Nilai di luar batas dijepit ke batas terdekat (bukan dianggap rusak); tipe yang
 /// salah (bukan angka) membuat berkas dianggap rusak.
 class TerminalSettings {
@@ -326,6 +336,7 @@ class AppSettings {
     this.update = const UpdateSettings(),
     this.sftpEditor = const SftpEditorSettings(),
     this.quickKeys = const QuickKeySettings(),
+    this.language = AppLanguage.system,
   });
 
   static const currentVersion = 1;
@@ -338,6 +349,9 @@ class AppSettings {
   final SftpEditorSettings sftpEditor;
   final QuickKeySettings quickKeys;
 
+  /// Bahasa antarmuka; berlaku langsung tanpa memulai ulang aplikasi.
+  final AppLanguage language;
+
   AppSettings copyWith({
     TerminalSettings? terminal,
     ConnectionSettings? connection,
@@ -346,6 +360,7 @@ class AppSettings {
     UpdateSettings? update,
     SftpEditorSettings? sftpEditor,
     QuickKeySettings? quickKeys,
+    AppLanguage? language,
   }) => AppSettings(
     terminal: terminal ?? this.terminal,
     connection: connection ?? this.connection,
@@ -354,6 +369,7 @@ class AppSettings {
     update: update ?? this.update,
     sftpEditor: sftpEditor ?? this.sftpEditor,
     quickKeys: quickKeys ?? this.quickKeys,
+    language: language ?? this.language,
   );
 
   factory AppSettings.fromJson(Map<String, Object?> json) {
@@ -372,6 +388,7 @@ class AppSettings {
       update: u == null ? const UpdateSettings() : UpdateSettings.fromJson(u),
       sftpEditor: e == null ? const SftpEditorSettings() : SftpEditorSettings.fromJson(e),
       quickKeys: q == null ? const QuickKeySettings() : QuickKeySettings.fromJson(q),
+      language: AppLanguage.parse(optString(json, 'language')),
     );
   }
 
@@ -384,5 +401,6 @@ class AppSettings {
     'update': update.toJson(),
     'sftpEditor': sftpEditor.toJson(),
     'quickKeys': quickKeys.toJson(),
+    'language': language.name,
   };
 }

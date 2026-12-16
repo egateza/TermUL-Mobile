@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app_providers.dart';
 import '../../core/platform/reminder_platform.dart';
-import '../../l10n/app_localizations.dart';
+import '../../core/models/app_settings.dart';
+import '../../l10n/app_locale.dart';
 import 'streak_controller.dart';
 
 /// Pengingat streak; bawaan tanpa efek (tes), bootstrap memasang yang nyata.
@@ -27,11 +28,14 @@ class StreakReminderSync {
 
   final WidgetRef _ref;
   DateTime? _scheduled;
+  AppLanguage? _scheduledLanguage;
   bool _cancelled = false;
 
-  Future<void> sync(AppLocalizations l) async {
+  /// Teks notifikasi disimpan Android saat dijadwalkan, jadi jadwal dipasang ulang bila bahasa diganti.
+  Future<void> sync() async {
     final platform = _ref.read(reminderPlatformProvider);
-    final on = _ref.read(appSettingsProvider).streak.reminder;
+    final settings = _ref.read(appSettingsProvider);
+    final on = settings.streak.reminder;
     final view = _ref.read(streakControllerProvider);
     try {
       if (!on) {
@@ -43,9 +47,11 @@ class StreakReminderSync {
       }
       if (!view.opened) return;
       final at = nextReminder(now: _ref.read(streakClockProvider)(), todayCounted: view.todayCounted);
-      if (at == _scheduled) return;
+      if (at == _scheduled && settings.language == _scheduledLanguage) return;
       _scheduled = at;
+      _scheduledLanguage = settings.language;
       _cancelled = false;
+      final l = appLocalizationsFor(settings.language);
       await platform.schedule(
         at: at,
         title: l.streakReminderTitle,

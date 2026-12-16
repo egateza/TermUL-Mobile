@@ -327,7 +327,7 @@ void main() {
       final platform = FakeKeepAlive();
       final (h, net, profile) = await start(
         tester,
-        settings: const AppSettings(connection: ConnectionSettings(keepAlive: true)),
+        settings: const AppSettings(language: AppLanguage.id, connection: ConnectionSettings(keepAlive: true)),
         overrides: [keepAlivePlatformProvider.overrideWithValue(platform)],
       );
       List<ActiveSession> active() =>
@@ -364,7 +364,7 @@ void main() {
       final platform = FakeKeepAlive();
       final (_, net, _) = await start(
         tester,
-        settings: const AppSettings(connection: ConnectionSettings(keepAlive: true)),
+        settings: const AppSettings(language: AppLanguage.id, connection: ConnectionSettings(keepAlive: true)),
         overrides: [keepAlivePlatformProvider.overrideWithValue(platform)],
       );
       platform.disconnectAll!();

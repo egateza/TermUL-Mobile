@@ -2623,4 +2623,47 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get updateVerifying => 'Memeriksa berkas…';
+
+  @override
+  String get sessionGroupActive => 'Aktif';
+
+  @override
+  String get settingsLanguageSection => 'Bahasa';
+
+  @override
+  String get settingsLanguageSystem => 'Ikuti sistem';
+
+  @override
+  String get languageNameId => 'Indonesia';
+
+  @override
+  String get languageNameEn => 'English';
+
+  @override
+  String get settingsLanguageHint =>
+      'Ikuti sistem memakai Bahasa Indonesia bila bahasa HP Indonesia, selain itu English.';
+
+  @override
+  String get importErrorTooLarge => 'Berkas terlalu besar untuk daftar profil.';
+
+  @override
+  String get importErrorNotText => 'Berkas bukan teks.';
+
+  @override
+  String get importErrorNotJson => 'Berkas bukan JSON yang valid.';
+
+  @override
+  String get importErrorNotProfileList => 'Berkas bukan daftar profil TermUL.';
+
+  @override
+  String get importErrorNoProfiles => 'Berkas tidak berisi daftar \"profiles\".';
+
+  @override
+  String get importRejectNotObject => 'Entri bukan objek';
+
+  @override
+  String get importRejectDuplicateId => 'Id ganda di dalam berkas';
+
+  @override
+  String get importRejectInvalid => 'Isi profil tidak valid';
 }

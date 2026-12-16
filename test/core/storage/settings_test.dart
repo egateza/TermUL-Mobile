@@ -213,6 +213,18 @@ void main() {
       );
     });
 
+    test('bahasa: bawaan ikut sistem; nilai dibaca dan ditulis; nilai asing jadi bawaan; tipe salah rusak', () {
+      expect(const AppSettings().language, AppLanguage.system);
+      expect(AppSettings.fromJson({}).language, AppLanguage.system);
+      for (final lang in AppLanguage.values) {
+        final json = const AppSettings().copyWith(language: lang).toJson();
+        expect(json['language'], lang.name);
+        expect(AppSettings.fromJson(json).language, lang);
+      }
+      expect(AppSettings.fromJson({'language': 'fr'}).language, AppLanguage.system);
+      expect(() => AppSettings.fromJson({'language': 1}), throwsFormatException);
+    });
+
     test('toJson lalu fromJson menghasilkan nilai yang sama', () {
       const s = AppSettings(terminal: TerminalSettings(fontSize: 11.5, lineHeight: 1.1));
       expect(AppSettings.fromJson(s.toJson()).terminal, s.terminal);

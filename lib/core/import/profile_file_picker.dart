@@ -24,11 +24,11 @@ class FileSelectorProfilePicker implements ProfileFilePicker {
   Future<String?> pick() async {
     final file = await openFile();
     if (file == null) return null;
-    if (await file.length() > maxBytes) throw const ImportFormatException('Berkas terlalu besar untuk daftar profil.');
+    if (await file.length() > maxBytes) throw const ImportFormatException(ImportFormatError.tooLarge);
     try {
       return utf8.decode(await file.readAsBytes());
     } on FormatException {
-      throw const ImportFormatException('Berkas bukan teks.');
+      throw const ImportFormatException(ImportFormatError.notText);
     }
   }
 }

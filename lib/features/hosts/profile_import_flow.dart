@@ -10,6 +10,22 @@ import '../../shared/widgets/termul_segmented.dart';
 import '../../shared/widgets/termul_sheet.dart';
 import '../../shared/widgets/termul_toast.dart';
 
+/// Teks galat berkas impor untuk pengguna.
+String importFormatErrorText(AppLocalizations l, ImportFormatError error) => switch (error) {
+  ImportFormatError.tooLarge => l.importErrorTooLarge,
+  ImportFormatError.notText => l.importErrorNotText,
+  ImportFormatError.notJson => l.importErrorNotJson,
+  ImportFormatError.notProfileList => l.importErrorNotProfileList,
+  ImportFormatError.noProfiles => l.importErrorNoProfiles,
+};
+
+/// Teks sebab satu entri impor ditolak.
+String importRejectionText(AppLocalizations l, ImportRejectionReason reason) => switch (reason) {
+  ImportRejectionReason.notObject => l.importRejectNotObject,
+  ImportRejectionReason.duplicateId => l.importRejectDuplicateId,
+  ImportRejectionReason.invalid => l.importRejectInvalid,
+};
+
 /// Alur "Impor profil": pilih berkas, pratinjau penggabungan, konfirmasi, tulis. Galat dikembalikan sebagai
 /// teks untuk ditampilkan pemanggil (banner); `null` berarti selesai atau dibatalkan.
 Future<String?> runProfileImport(BuildContext context, WidgetRef ref) async {
@@ -18,7 +34,7 @@ Future<String?> runProfileImport(BuildContext context, WidgetRef ref) async {
   try {
     text = await ref.read(profileFilePickerProvider).pick();
   } on ImportFormatException catch (e) {
-    return e.message;
+    return importFormatErrorText(l, e.error);
   } on Object {
     return l.importReadFailed;
   }
@@ -28,7 +44,7 @@ Future<String?> runProfileImport(BuildContext context, WidgetRef ref) async {
   try {
     source = ProfileImportSource.parse(text);
   } on ImportFormatException catch (e) {
-    return e.message;
+    return importFormatErrorText(l, e.error);
   }
   if (source.profiles.isEmpty) return l.importNothing;
   if (!context.mounted) return null;
@@ -119,7 +135,7 @@ class _ImportPreview extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: TermulSpacing.space3),
                 child: Text(
-                  l.importRejectedItem(r.index, r.name ?? '-', r.reason),
+                  l.importRejectedItem(r.index, r.name ?? '-', importRejectionText(l, r.reason)),
                   style: TermulText.bodySm.copyWith(color: TermulPalette.badInk),
                 ),
               ),

@@ -1,10 +1,10 @@
-import 'dart:ui' show Locale, VoidCallback;
+import 'dart:ui' show VoidCallback;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app_providers.dart';
 import '../../core/ssh/connection_log.dart';
-import '../../l10n/app_localizations.dart';
+import '../../l10n/app_locale.dart';
 
 /// Satu sesi terminal yang sedang tersambung (atau sedang menyambung ulang). Didaftarkan oleh `ConnectScreen`.
 class ActiveSession {
@@ -51,15 +51,17 @@ final keepAliveSyncProvider = Provider<void>((ref) {
 
   String? last; // isi notifikasi yang sedang tampil; null = service tidak berjalan
   Future<void> sync() async {
-    final enabled = ref.read(appSettingsProvider).connection.keepAlive;
+    final settings = ref.read(appSettingsProvider);
+    final enabled = settings.connection.keepAlive;
     final sessions = ref.read(activeSessionsProvider);
     try {
       if (enabled && sessions.isNotEmpty) {
         final names = sessions.map((s) => s.name).join(', ');
-        final key = '${sessions.length}|$names';
+        // Bahasa ikut kunci supaya notifikasi berganti bahasa saat pengaturan bahasa diubah.
+        final key = '${settings.language.name}|${sessions.length}|$names';
         if (key == last) return;
         last = key;
-        final l = lookupAppLocalizations(const Locale('id'));
+        final l = appLocalizationsFor(settings.language);
         await platform.update(
           title: l.keepAliveNotifTitle(sessions.length),
           text: names,

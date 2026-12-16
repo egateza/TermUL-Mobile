@@ -149,6 +149,25 @@ void main() {
     expect((setup.saved.last.terminal.cursorShape, setup.saved.last.terminal.cursorBlink), (CursorShape.block, false));
   });
 
+  testWidgets('bahasa: bawaan Ikuti sistem; memilih English tersimpan dan langsung mengganti teks', (tester) async {
+    final setup = _Setup();
+    await setup.open(tester);
+    expect(_current(tester).language, AppLanguage.system);
+    await _scrollTo(tester, find.text('BAHASA'));
+    expect(find.text('Ikuti sistem'), findsOneWidget);
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(setup.saved.last.language, AppLanguage.en);
+    expect(find.text('LANGUAGE'), findsOneWidget);
+    expect(find.text('Follow system'), findsOneWidget);
+    expect(find.text('Settings'), findsWidgets);
+
+    await tester.tap(find.text('Indonesia'));
+    await tester.pumpAndSettle();
+    expect(setup.saved.last.language, AppLanguage.id);
+    expect(find.text('BAHASA'), findsOneWidget);
+  });
+
   testWidgets('saklar bell: getar dan goyang bawaan nyala, masing-masing disimpan terpisah', (tester) async {
     final setup = _Setup();
     await setup.open(tester);

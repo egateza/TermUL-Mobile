@@ -120,10 +120,14 @@ class _FakeDownloader implements UpdateDownloader {
 }
 
 class _Setup {
-  _Setup({ReleaseInfo? release, this.settings = const AppSettings(), MemoryUiStateRepository? uiState, this.downloader})
-    : service = _FakeService(latestRelease: release),
-      // Bawaan: versi terpasang sudah pernah dibuka, jadi "Yang baru" tidak muncul di tes yang tidak membahasnya.
-      uiState = uiState ?? MemoryUiStateRepository(const {}, 1) {
+  _Setup({
+    ReleaseInfo? release,
+    this.settings = const AppSettings(language: AppLanguage.id),
+    MemoryUiStateRepository? uiState,
+    this.downloader,
+  }) : service = _FakeService(latestRelease: release),
+       // Bawaan: versi terpasang sudah pernah dibuka, jadi "Yang baru" tidak muncul di tes yang tidak membahasnya.
+       uiState = uiState ?? MemoryUiStateRepository(const {}, 1) {
     platform.apkCode = release?.versionCode ?? 0;
   }
 

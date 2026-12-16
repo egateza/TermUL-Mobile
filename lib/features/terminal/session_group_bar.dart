@@ -604,7 +604,10 @@ class _AllGroupSessions extends ConsumerWidget {
                                       ),
                                     ),
                                     if (active)
-                                      Text('Aktif', style: TermulText.caption.copyWith(color: TermulPalette.accent)),
+                                      Text(
+                                        l.sessionGroupActive,
+                                        style: TermulText.caption.copyWith(color: TermulPalette.accent),
+                                      ),
                                   ],
                                 ),
                               ),

@@ -18,14 +18,44 @@ enum ImportConflictPolicy {
   copy,
 }
 
+/// Sebab berkas impor tidak bisa dibaca. Teks untuk pengguna dipilih di lapisan UI (`profile_import_flow.dart`).
+enum ImportFormatError {
+  /// Berkas melebihi batas ukuran daftar profil.
+  tooLarge,
+
+  /// Isi berkas bukan teks UTF-8.
+  notText,
+
+  /// Isi berkas bukan JSON yang valid.
+  notJson,
+
+  /// JSON-nya bukan objek atau daftar profil TermUL.
+  notProfileList,
+
+  /// Objek tanpa daftar `profiles`.
+  noProfiles,
+}
+
 /// Berkas tidak bisa dibaca sebagai daftar profil sama sekali (bukan JSON, atau bentuknya salah).
 class ImportFormatException implements Exception {
-  const ImportFormatException(this.message);
+  const ImportFormatException(this.error);
 
-  final String message;
+  final ImportFormatError error;
 
   @override
-  String toString() => message;
+  String toString() => 'ImportFormatException: ${error.name}';
+}
+
+/// Sebab satu entri profil ditolak.
+enum ImportRejectionReason {
+  /// Entri bukan objek JSON.
+  notObject,
+
+  /// Id yang sama sudah muncul lebih awal di berkas.
+  duplicateId,
+
+  /// Isi entri tidak lolos validasi profil (field wajib kosong, tipe salah, port di luar batas, dan sebagainya).
+  invalid,
 }
 
 /// Satu entri profil di berkas yang dilewati karena tidak valid. Entri lain tetap bisa diimpor.
@@ -35,7 +65,7 @@ class ImportRejection {
   /// Urutan entri di berkas, mulai dari 1.
   final int index;
   final String? name;
-  final String reason;
+  final ImportRejectionReason reason;
 }
 
 enum ImportWarningKind {
@@ -70,7 +100,7 @@ class ProfileImportSource {
     try {
       decoded = jsonDecode(text);
     } on FormatException {
-      throw const ImportFormatException('Berkas bukan JSON yang valid');
+      throw const ImportFormatException(ImportFormatError.notJson);
     }
     final Object? rawProfiles;
     var groups = <String>[];
@@ -84,10 +114,10 @@ class ProfileImportSource {
       favorites = _ids(decoded['favorites']);
       recent = _ids(decoded['recent']);
     } else {
-      throw const ImportFormatException('Berkas bukan daftar profil TermUL');
+      throw const ImportFormatException(ImportFormatError.notProfileList);
     }
     if (rawProfiles is! List<Object?>) {
-      throw const ImportFormatException('Berkas tidak berisi daftar "profiles"');
+      throw const ImportFormatException(ImportFormatError.noProfiles);
     }
 
     final profiles = <HostProfile>[];
@@ -97,21 +127,21 @@ class ProfileImportSource {
       final raw = rawProfiles[i];
       final index = i + 1;
       if (raw is! Map<String, Object?>) {
-        rejections.add(ImportRejection(index: index, reason: 'Entri bukan objek'));
+        rejections.add(ImportRejection(index: index, reason: ImportRejectionReason.notObject));
         continue;
       }
       final name = raw['name'] is String ? raw['name']! as String : null;
       try {
         final profile = HostProfile.fromJson(raw);
         if (!seen.add(profile.id)) {
-          rejections.add(ImportRejection(index: index, name: name, reason: 'Id ganda di dalam berkas'));
+          rejections.add(ImportRejection(index: index, name: name, reason: ImportRejectionReason.duplicateId));
           continue;
         }
         profiles.add(profile);
-      } on FormatException catch (e) {
-        rejections.add(ImportRejection(index: index, name: name, reason: e.message));
-      } on ArgumentError catch (e) {
-        rejections.add(ImportRejection(index: index, name: name, reason: '${e.message}'));
+      } on FormatException {
+        rejections.add(ImportRejection(index: index, name: name, reason: ImportRejectionReason.invalid));
+      } on ArgumentError {
+        rejections.add(ImportRejection(index: index, name: name, reason: ImportRejectionReason.invalid));
       }
     }
     return ProfileImportSource._(

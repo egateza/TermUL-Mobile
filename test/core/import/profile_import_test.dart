@@ -70,10 +70,11 @@ void main() {
     });
 
     test('bukan JSON, bukan daftar profil, atau tanpa profiles: ImportFormatException', () {
-      expect(() => ProfileImportSource.parse('bukan json'), throwsA(isA<ImportFormatException>()));
-      expect(() => ProfileImportSource.parse('"teks"'), throwsA(isA<ImportFormatException>()));
-      expect(() => ProfileImportSource.parse('{"profiles": 3}'), throwsA(isA<ImportFormatException>()));
-      expect(() => ProfileImportSource.parse('{}'), throwsA(isA<ImportFormatException>()));
+      Matcher error(ImportFormatError e) => throwsA(isA<ImportFormatException>().having((x) => x.error, 'error', e));
+      expect(() => ProfileImportSource.parse('bukan json'), error(ImportFormatError.notJson));
+      expect(() => ProfileImportSource.parse('"teks"'), error(ImportFormatError.notProfileList));
+      expect(() => ProfileImportSource.parse('{"profiles": 3}'), error(ImportFormatError.noProfiles));
+      expect(() => ProfileImportSource.parse('{}'), error(ImportFormatError.noProfiles));
     });
 
     test('entri rusak dilewati dan dilaporkan, entri lain tetap dibaca', () {
@@ -83,7 +84,12 @@ void main() {
       expect(s.profiles.map((p) => p.id), [uid(1)]);
       expect(s.rejections.map((r) => r.index), [2, 3, 4, 5]);
       expect(s.rejections.first.name, 'srv-2');
-      expect(s.rejections.last.reason, contains('ganda'));
+      expect(s.rejections.map((r) => r.reason), [
+        ImportRejectionReason.invalid,
+        ImportRejectionReason.notObject,
+        ImportRejectionReason.invalid,
+        ImportRejectionReason.duplicateId,
+      ]);
     });
 
     test('id favorit atau recent yang bukan UUID dibuang tanpa menggagalkan impor', () {

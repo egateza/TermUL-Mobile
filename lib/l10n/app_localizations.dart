@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_en.dart';
 import 'app_localizations_id.dart';
 
 // ignore_for_file: type=lint
@@ -89,7 +90,7 @@ abstract class AppLocalizations {
   ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('id')];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('id')];
 
   /// Nama aplikasi di daftar aplikasi terbaru Android.
   ///
@@ -4638,6 +4639,90 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Memeriksa berkas…'**
   String get updateVerifying;
+
+  /// Penanda sesi yang sedang dibuka di daftar anggota grup sesi.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktif'**
+  String get sessionGroupActive;
+
+  /// Judul bagian Bahasa di Pengaturan; juga label pembaca layar pilihan bahasa.
+  ///
+  /// In id, this message translates to:
+  /// **'Bahasa'**
+  String get settingsLanguageSection;
+
+  /// Pilihan bahasa: ikut bahasa HP.
+  ///
+  /// In id, this message translates to:
+  /// **'Ikuti sistem'**
+  String get settingsLanguageSystem;
+
+  /// Nama Bahasa Indonesia di pilihan bahasa. Selalu ditulis dalam bahasanya sendiri, sama di semua ARB.
+  ///
+  /// In id, this message translates to:
+  /// **'Indonesia'**
+  String get languageNameId;
+
+  /// Nama Bahasa Inggris di pilihan bahasa. Selalu ditulis dalam bahasanya sendiri, sama di semua ARB.
+  ///
+  /// In id, this message translates to:
+  /// **'English'**
+  String get languageNameEn;
+
+  /// Keterangan di bawah pilihan bahasa.
+  ///
+  /// In id, this message translates to:
+  /// **'Ikuti sistem memakai Bahasa Indonesia bila bahasa HP Indonesia, selain itu English.'**
+  String get settingsLanguageHint;
+
+  /// Galat impor: ukuran berkas melebihi batas.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas terlalu besar untuk daftar profil.'**
+  String get importErrorTooLarge;
+
+  /// Galat impor: isi berkas bukan teks UTF-8.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas bukan teks.'**
+  String get importErrorNotText;
+
+  /// Galat impor: isi berkas bukan JSON.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas bukan JSON yang valid.'**
+  String get importErrorNotJson;
+
+  /// Galat impor: JSON-nya bukan daftar profil.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas bukan daftar profil TermUL.'**
+  String get importErrorNotProfileList;
+
+  /// Galat impor: objek tanpa daftar profiles.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas tidak berisi daftar \"profiles\".'**
+  String get importErrorNoProfiles;
+
+  /// Sebab satu entri impor ditolak: bukan objek JSON.
+  ///
+  /// In id, this message translates to:
+  /// **'Entri bukan objek'**
+  String get importRejectNotObject;
+
+  /// Sebab satu entri impor ditolak: id sudah dipakai entri sebelumnya.
+  ///
+  /// In id, this message translates to:
+  /// **'Id ganda di dalam berkas'**
+  String get importRejectDuplicateId;
+
+  /// Sebab satu entri impor ditolak: field wajib kosong, tipe salah, atau nilai di luar batas.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi profil tidak valid'**
+  String get importRejectInvalid;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
@@ -4649,7 +4734,7 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['id'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'id'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -4658,6 +4743,8 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
     case 'id':
       return AppLocalizationsId();
   }

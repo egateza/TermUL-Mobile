@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show PlatformException;
-import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app_providers.dart' show appSettingsProvider, uiStateRepositoryProvider;
@@ -11,7 +10,7 @@ import '../../core/platform/update_platform.dart';
 import '../../core/storage/ui_state_repository.dart';
 import '../../core/update/release.dart';
 import '../../core/update/update_service.dart';
-import '../../l10n/app_localizations.dart';
+import '../../l10n/app_locale.dart';
 
 /// Repo rilis aplikasi di GitHub.
 const updateRepo = 'egateza/TermUL-Mobile';
@@ -168,7 +167,7 @@ class UpdateController extends Notifier<UpdateState> {
     final downloader = ref.read(updateDownloaderProvider);
     if (downloader != null) {
       try {
-        final l = lookupAppLocalizations(const Locale('id'));
+        final l = appLocalizationsFor(ref.read(appSettingsProvider).language);
         await downloader.enqueue(
           url: release.apk.url,
           fileName: release.apk.name,

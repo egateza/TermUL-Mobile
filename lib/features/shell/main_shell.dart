@@ -118,7 +118,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
   }
 
   void _syncReminder() {
-    if (mounted) _reminder.sync(AppLocalizations.of(context));
+    if (mounted) _reminder.sync();
   }
 
   void _select(String id) => ref.read(mainTabProvider.notifier).select(id);
@@ -137,6 +137,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
     // Pengingat mengikuti keadaan streak (hari baru, api dinyalakan) dan saklar Pengaturan.
     ref.listen(streakControllerProvider, (_, _) => _syncReminder());
     ref.listen(appSettingsProvider.select((s) => s.streak.reminder), (_, _) => _syncReminder());
+    ref.listen(appSettingsProvider.select((s) => s.language), (_, _) => _syncReminder());
     final active = ref.watch(mainTabProvider);
     final index = _ids.indexOf(active).clamp(0, _ids.length - 1);
     _visited.add(index);

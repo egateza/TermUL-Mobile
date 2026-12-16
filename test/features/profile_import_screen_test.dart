@@ -86,7 +86,7 @@ void main() {
     await h.pump(tester);
     await tester.tap(find.bySemanticsLabel('Impor profil'));
     await tester.pumpAndSettle();
-    expect(find.text('Berkas bukan JSON yang valid'), findsOneWidget);
+    expect(find.text('Berkas bukan JSON yang valid.'), findsOneWidget);
     expect(h.hosts.snapshot.profiles, isEmpty);
   });
 
@@ -101,7 +101,7 @@ void main() {
 
   testWidgets('pemilih melempar ImportFormatException: pesannya tampil', (tester) async {
     final h = Harness();
-    h.profilePicker.error = const ImportFormatException('Berkas terlalu besar untuk daftar profil.');
+    h.profilePicker.error = const ImportFormatException(ImportFormatError.tooLarge);
     await h.pump(tester);
     await tester.tap(find.bySemanticsLabel('Impor profil'));
     await tester.pumpAndSettle();

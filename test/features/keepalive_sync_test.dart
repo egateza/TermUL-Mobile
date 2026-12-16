@@ -15,7 +15,13 @@ ProviderContainer make(FakeKeepAlive platform, {bool keepAlive = true}) {
   final container = ProviderContainer(
     overrides: [
       keepAlivePlatformProvider.overrideWithValue(platform),
-      initialSettingsProvider.overrideWithValue(AppSettings(connection: ConnectionSettings(keepAlive: keepAlive))),
+      // Bahasa dipastikan Indonesia: notifikasi disusun tanpa BuildContext, jadi tidak ikut bahasa tiruan tes widget.
+      initialSettingsProvider.overrideWithValue(
+        AppSettings(
+          language: AppLanguage.id,
+          connection: ConnectionSettings(keepAlive: keepAlive),
+        ),
+      ),
     ],
   );
   addTearDown(container.dispose);
@@ -67,15 +73,27 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     final before = platform.updates.length;
 
-    await c.read(appSettingsProvider.notifier).update(const AppSettings());
+    await c.read(appSettingsProvider.notifier).update(const AppSettings(language: AppLanguage.id));
     await Future<void>.delayed(Duration.zero);
     expect(platform.stops, 1);
 
     await c
         .read(appSettingsProvider.notifier)
-        .update(const AppSettings(connection: ConnectionSettings(keepAlive: true)));
+        .update(const AppSettings(language: AppLanguage.id, connection: ConnectionSettings(keepAlive: true)));
     await Future<void>.delayed(Duration.zero);
     expect(platform.updates.length, before + 1);
+  });
+
+  test('bahasa diganti: notifikasi disusun ulang dalam bahasa baru', () async {
+    final platform = FakeKeepAlive();
+    final c = make(platform);
+    c.read(activeSessionsProvider.notifier).register(session(1, 'app-01'));
+    await Future<void>.delayed(Duration.zero);
+    expect(platform.updates.last.title, '1 sesi tersambung');
+    await c.read(appSettingsProvider.notifier).update(c.read(appSettingsProvider).copyWith(language: AppLanguage.en));
+    await Future<void>.delayed(Duration.zero);
+    expect(platform.updates, hasLength(2));
+    expect(platform.updates.last, (title: '1 session connected', text: 'app-01'));
   });
 
   test('perubahan yang tidak mengubah isi notifikasi tidak memanggil platform lagi', () async {

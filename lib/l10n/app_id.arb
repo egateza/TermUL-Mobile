@@ -3855,5 +3855,61 @@
   "updateVerifying": "Memeriksa berkas…",
   "@updateVerifying": {
     "description": "Status saat unduhan selesai dan checksum serta sertifikat diperiksa."
+  },
+  "sessionGroupActive": "Aktif",
+  "@sessionGroupActive": {
+    "description": "Penanda sesi yang sedang dibuka di daftar anggota grup sesi."
+  },
+  "settingsLanguageSection": "Bahasa",
+  "@settingsLanguageSection": {
+    "description": "Judul bagian Bahasa di Pengaturan; juga label pembaca layar pilihan bahasa."
+  },
+  "settingsLanguageSystem": "Ikuti sistem",
+  "@settingsLanguageSystem": {
+    "description": "Pilihan bahasa: ikut bahasa HP."
+  },
+  "languageNameId": "Indonesia",
+  "@languageNameId": {
+    "description": "Nama Bahasa Indonesia di pilihan bahasa. Selalu ditulis dalam bahasanya sendiri, sama di semua ARB."
+  },
+  "languageNameEn": "English",
+  "@languageNameEn": {
+    "description": "Nama Bahasa Inggris di pilihan bahasa. Selalu ditulis dalam bahasanya sendiri, sama di semua ARB."
+  },
+  "settingsLanguageHint": "Ikuti sistem memakai Bahasa Indonesia bila bahasa HP Indonesia, selain itu English.",
+  "@settingsLanguageHint": {
+    "description": "Keterangan di bawah pilihan bahasa."
+  },
+  "importErrorTooLarge": "Berkas terlalu besar untuk daftar profil.",
+  "@importErrorTooLarge": {
+    "description": "Galat impor: ukuran berkas melebihi batas."
+  },
+  "importErrorNotText": "Berkas bukan teks.",
+  "@importErrorNotText": {
+    "description": "Galat impor: isi berkas bukan teks UTF-8."
+  },
+  "importErrorNotJson": "Berkas bukan JSON yang valid.",
+  "@importErrorNotJson": {
+    "description": "Galat impor: isi berkas bukan JSON."
+  },
+  "importErrorNotProfileList": "Berkas bukan daftar profil TermUL.",
+  "@importErrorNotProfileList": {
+    "description": "Galat impor: JSON-nya bukan daftar profil."
+  },
+  "importErrorNoProfiles": "Berkas tidak berisi daftar \"profiles\".",
+  "@importErrorNoProfiles": {
+    "description": "Galat impor: objek tanpa daftar profiles."
+  },
+  "importRejectNotObject": "Entri bukan objek",
+  "@importRejectNotObject": {
+    "description": "Sebab satu entri impor ditolak: bukan objek JSON."
+  },
+  "importRejectDuplicateId": "Id ganda di dalam berkas",
+  "@importRejectDuplicateId": {
+    "description": "Sebab satu entri impor ditolak: id sudah dipakai entri sebelumnya."
+  },
+  "importRejectInvalid": "Isi profil tidak valid",
+  "@importRejectInvalid": {
+    "description": "Sebab satu entri impor ditolak: field wajib kosong, tipe salah, atau nilai di luar batas."
   }
 }

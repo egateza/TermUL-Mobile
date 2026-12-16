@@ -161,6 +161,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
     }
   }
 
+  /// Bahasa berlaku langsung di seluruh aplikasi (MaterialApp memakai pengaturan ini).
+  Future<void> _setLanguage(AppLanguage language) async {
+    try {
+      final current = ref.read(appSettingsProvider);
+      await ref.read(appSettingsProvider.notifier).update(current.copyWith(language: language));
+      if (mounted && _saveFailed) setState(() => _saveFailed = false);
+    } on Object {
+      if (mounted) setState(() => _saveFailed = true);
+    }
+  }
+
   /// Langkah ukuran huruf (px) dan tinggi baris (kelipatan).
   static const _fontStep = 1.0;
   static const _lineStep = 0.1;
@@ -189,6 +200,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
     final keepAlive = ref.watch(appSettingsProvider).connection.keepAlive;
     final autoReconnect = ref.watch(appSettingsProvider).connection.autoReconnect;
     final vaultAlwaysOpen = ref.watch(appSettingsProvider).security.vaultAlwaysOpen;
+    final language = ref.watch(appSettingsProvider).language;
 
     TerminalSettings Function(TerminalSettings) fontBy(double d) =>
         (c) => c.copyWith(fontSize: (c.fontSize + d).clamp(TerminalSettings.minFontSize, TerminalSettings.maxFontSize));
@@ -251,21 +263,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
                         child: Text(l.settingsSaveFailedBody),
                       ),
                     ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      TermulSpacing.space3,
-                      0,
-                      TermulSpacing.space3,
-                      TermulSpacing.space3,
-                    ),
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        l.settingsTerminalSection.toUpperCase(),
-                        style: TermulText.overline.copyWith(color: TermulPalette.inkMuted),
-                      ),
-                    ),
-                  ),
+                  _SectionHeader(l.settingsTerminalSection),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       color: TermulPalette.surface,
@@ -426,38 +424,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
                     ),
                   ),
                   const SizedBox(height: TermulSpacing.space8),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      TermulSpacing.space3,
-                      0,
-                      TermulSpacing.space3,
-                      TermulSpacing.space3,
-                    ),
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        l.settingsSftpEditorSection.toUpperCase(),
-                        style: TermulText.overline.copyWith(color: TermulPalette.inkMuted),
-                      ),
-                    ),
-                  ),
+                  _SectionHeader(l.settingsSftpEditorSection),
                   const SftpEditorSettingsSection(),
                   const SizedBox(height: TermulSpacing.space8),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      TermulSpacing.space3,
-                      0,
-                      TermulSpacing.space3,
-                      TermulSpacing.space3,
-                    ),
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        l.settingsConnectionSection.toUpperCase(),
-                        style: TermulText.overline.copyWith(color: TermulPalette.inkMuted),
-                      ),
-                    ),
-                  ),
+                  _SectionHeader(l.settingsConnectionSection),
                   if (_needsPermission)
                     Padding(
                       padding: const EdgeInsets.only(bottom: TermulSpacing.space3),
@@ -553,27 +523,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
                     ),
                   ],
                   const SizedBox(height: TermulSpacing.space8),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      TermulSpacing.space3,
-                      0,
-                      TermulSpacing.space3,
-                      TermulSpacing.space3,
-                    ),
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        l.settingsSecuritySection.toUpperCase(),
-                        style: TermulText.overline.copyWith(color: TermulPalette.inkMuted),
-                      ),
-                    ),
-                  ),
+                  _SectionHeader(l.settingsSecuritySection),
                   SwitchRow(
                     label: l.settingsVaultAlwaysOpenLabel,
                     description: l.settingsVaultAlwaysOpenDesc,
                     value: vaultAlwaysOpen,
                     dangerTag: l.settingsDangerTag,
                     onChanged: _setVaultAlwaysOpen,
+                  ),
+                  const SizedBox(height: TermulSpacing.space8),
+                  _SectionHeader(l.settingsLanguageSection),
+                  TermulCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: TermulSpacing.space4,
+                      children: [
+                        TermulSegmented<AppLanguage>(
+                          label: l.settingsLanguageSection,
+                          value: language,
+                          onChanged: _setLanguage,
+                          options: [
+                            SegmentOption(value: AppLanguage.system, label: l.settingsLanguageSystem),
+                            SegmentOption(value: AppLanguage.id, label: l.languageNameId),
+                            SegmentOption(value: AppLanguage.en, label: l.languageNameEn),
+                          ],
+                        ),
+                        Text(l.settingsLanguageHint, style: TermulText.caption.copyWith(color: TermulPalette.inkMuted)),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: TermulSpacing.space8),
                   const UpdateSection(),
@@ -585,6 +562,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
       ),
     );
   }
+}
+
+/// Judul bagian Pengaturan (huruf kapital kecil, warna redup).
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(TermulSpacing.space3, 0, TermulSpacing.space3, TermulSpacing.space3),
+    child: Semantics(
+      header: true,
+      child: Text(text.toUpperCase(), style: TermulText.overline.copyWith(color: TermulPalette.inkMuted)),
+    ),
+  );
 }
 
 /// Pratinjau dua baris dengan gaya terminal yang sama dengan sesi sungguhan.
