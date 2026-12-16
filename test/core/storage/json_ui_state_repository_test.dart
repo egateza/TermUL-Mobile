@@ -39,6 +39,38 @@ void main() {
     expect(b.collapsedGroups, {'', 'Lab', 'Produksi/DB'});
   });
 
+  test('posisi tombol cari: disimpan, dimuat, dan bagian lain tetap', () async {
+    final a = JsonUiStateRepository(file);
+    await a.load();
+    expect(a.searchButton, isNull);
+    await a.saveCollapsedGroups({'Lab'});
+    await a.saveSearchButton((x: 0.25, y: 1.0));
+    final json = jsonDecode(await file.readAsString()) as Map<String, Object?>;
+    expect(json['searchButton'], {'x': 0.25, 'y': 1.0});
+    final b = JsonUiStateRepository(file);
+    await b.load();
+    expect(b.searchButton, (x: 0.25, y: 1.0));
+    expect(b.collapsedGroups, {'Lab'});
+    await b.saveCollapsedGroups({});
+    final c = JsonUiStateRepository(file);
+    await c.load();
+    expect(c.searchButton, (x: 0.25, y: 1.0));
+  });
+
+  test('posisi tombol cari di luar 0..1 dibuang (kembali ke bawaan) tanpa karantina', () async {
+    await file.writeAsString(
+      jsonEncode({
+        'version': 1,
+        'collapsedGroups': <String>[],
+        'searchButton': {'x': 3, 'y': 0},
+      }),
+    );
+    final r = JsonUiStateRepository(file);
+    final result = await r.load();
+    expect(result.hadCorruptFile, isFalse);
+    expect(r.searchButton, isNull);
+  });
+
   test('simpan beruntun ditulis sesuai urutan', () async {
     final r = JsonUiStateRepository(file);
     await r.load();

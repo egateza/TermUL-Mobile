@@ -9,6 +9,7 @@ import '../../core/models/auth_method.dart';
 import '../../core/models/host_profile.dart';
 import '../../core/models/snippet.dart';
 import '../../core/ssh/ssh_failure.dart';
+import '../../core/storage/ui_state_repository.dart' show ButtonPosition;
 import '../../core/theme/termul_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/key_import_text.dart';
@@ -219,6 +220,10 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
         final bellShake = settings.terminal.bellShake;
         final cursorShape = settings.terminal.cursorShape;
         final cursorBlink = settings.terminal.cursorBlink;
+        final uiState = ref.read(uiStateRepositoryProvider);
+        // Posisi tombol cari yang digeser diingat di `ui_state.json`; gagal menulis tidak diberitahukan.
+        void saveSearchButton(ButtonPosition p) =>
+            unawaited(uiState.saveSearchButton(p).then((_) {}, onError: (Object _) {}));
         final keepAlive = settings.connection.keepAlive;
         // Snippet yang berlaku untuk host ini (semua host, atau khusus host ini).
         // Simpan/bagikan transkrip dan layar tetap menyala dari menu tekan-tahan terminal.
@@ -248,6 +253,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
               bellShake: bellShake,
               cursorShape: cursorShape,
               cursorBlink: cursorBlink,
+              searchButton: uiState.searchButton,
+              onSearchButtonMoved: saveSearchButton,
               quickKeys: settings.quickKeys,
               transcripts: transcripts,
               screenAwake: screenAwake,
@@ -286,6 +293,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
               bellShake: bellShake,
               cursorShape: cursorShape,
               cursorBlink: cursorBlink,
+              searchButton: uiState.searchButton,
+              onSearchButtonMoved: saveSearchButton,
               quickKeys: settings.quickKeys,
               transcripts: transcripts,
               screenAwake: screenAwake,
@@ -314,6 +323,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
               bellShake: bellShake,
               cursorShape: cursorShape,
               cursorBlink: cursorBlink,
+              searchButton: uiState.searchButton,
+              onSearchButtonMoved: saveSearchButton,
               quickKeys: settings.quickKeys,
               transcripts: transcripts,
               screenAwake: screenAwake,

@@ -29,6 +29,7 @@ class TermulTextField extends StatefulWidget {
     this.clearLabel,
     this.minLines,
     this.maxLines = 1,
+    this.keepFocusOnSubmit = false,
   });
 
   final String label;
@@ -56,6 +57,10 @@ class TermulTextField extends StatefulWidget {
   /// Isian beberapa baris (perintah snippet): tinggi tumbuh dari [minLines] sampai [maxLines], lalu digulir.
   final int? minLines;
   final int? maxLines;
+
+  /// Keyboard tetap terbuka setelah tombol aksi keyboard ditekan (mis. Enter di kotak cari terminal pindah ke hasil
+  /// berikutnya).
+  final bool keepFocusOnSubmit;
 
   @override
   State<TermulTextField> createState() => _TermulTextFieldState();
@@ -131,6 +136,7 @@ class _TermulTextFieldState extends State<TermulTextField> {
                         textInputAction: widget.textInputAction,
                         onChanged: widget.onChanged,
                         onSubmitted: widget.onSubmitted,
+                        onEditingComplete: widget.keepFocusOnSubmit ? () {} : null,
                         style: style,
                         cursorColor: TermulPalette.accent,
                         autocorrect: false,

@@ -6,6 +6,7 @@ import 'package:termul_mobile/core/models/host_profile.dart';
 import 'package:termul_mobile/core/models/app_settings.dart';
 import 'package:termul_mobile/core/models/snippet.dart';
 import 'package:termul_mobile/core/platform/screen_awake.dart';
+import 'package:termul_mobile/core/storage/ui_state_repository.dart' show ButtonPosition;
 import 'package:termul_mobile/core/theme/termul_theme.dart';
 import 'package:termul_mobile/features/terminal/terminal_palette.dart';
 import 'package:termul_mobile/features/terminal/terminal_screen.dart';
@@ -75,6 +76,8 @@ Future<TermRig> pumpTerminal(
   bool bellShake = true,
   CursorShape cursorShape = CursorShape.underline,
   bool cursorBlink = true,
+  ButtonPosition? searchButton,
+  ValueChanged<ButtonPosition>? onSearchButtonMoved,
   VoidCallback? onOpenSftp,
   VoidCallback? onKeepInBackground,
   QuickKeySettings quickKeys = const QuickKeySettings(),
@@ -108,6 +111,8 @@ Future<TermRig> pumpTerminal(
               bellShake: bellShake,
               cursorShape: cursorShape,
               cursorBlink: cursorBlink,
+              searchButton: searchButton,
+              onSearchButtonMoved: onSearchButtonMoved,
               onOpenSftp: onOpenSftp,
               onKeepInBackground: onKeepInBackground,
               quickKeys: quickKeys,

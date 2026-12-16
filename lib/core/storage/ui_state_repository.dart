@@ -15,6 +15,10 @@ class PendingNotes {
   int get hashCode => Object.hash(versionCode, version, notes);
 }
 
+/// Posisi tombol cari terminal sebagai pecahan ruang geraknya: [x] 0 = kiri, 1 = kanan; [y] 0 = atas, 1 = bawah.
+/// Pecahan, bukan piksel, supaya tetap di dalam area terminal saat keyboard terbuka atau layar diputar.
+typedef ButtonPosition = ({double x, double y});
+
 /// Keadaan tampilan yang diingat antar-pembukaan aplikasi (`ui_state.json`). Bukan pengaturan dan tanpa rahasia:
 /// isinya boleh hilang (berkas rusak atau gagal ditulis) tanpa memberi tahu pengguna.
 abstract interface class UiStateRepository {
@@ -32,6 +36,12 @@ abstract interface class UiStateRepository {
 
   /// Menyimpan versi yang sudah dilihat dan catatan tertunda sekaligus. Melempar bila gagal menulis.
   Future<void> saveUpdateState({required int? seenVersionCode, required PendingNotes? pendingNotes});
+
+  /// Posisi tombol cari terminal yang digeser pengguna; null = bawaan (kanan atas).
+  ButtonPosition? get searchButton;
+
+  /// Menyimpan posisi tombol cari terminal. Melempar bila gagal menulis.
+  Future<void> saveSearchButton(ButtonPosition position);
 }
 
 /// Salinan di memori untuk tes dan nilai bawaan provider; tidak menyentuh disk.
@@ -58,4 +68,10 @@ class MemoryUiStateRepository implements UiStateRepository {
     this.seenVersionCode = seenVersionCode;
     this.pendingNotes = pendingNotes;
   }
+
+  @override
+  ButtonPosition? searchButton;
+
+  @override
+  Future<void> saveSearchButton(ButtonPosition position) async => searchButton = position;
 }

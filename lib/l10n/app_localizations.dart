@@ -601,6 +601,66 @@ abstract class AppLocalizations {
   /// **'Ke bawah'**
   String get terminalScrollToBottom;
 
+  /// Tombol mengambang yang membuka kotak cari terminal; juga isi tooltip saat ditekan tahan.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari di terminal'**
+  String get terminalSearchOpen;
+
+  /// Label kolom cari terminal (dibaca pembaca layar).
+  ///
+  /// In id, this message translates to:
+  /// **'Cari di terminal'**
+  String get terminalSearchField;
+
+  /// Placeholder kolom cari terminal.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari di terminal'**
+  String get terminalSearchPlaceholder;
+
+  /// Tombol Aa di kotak cari terminal.
+  ///
+  /// In id, this message translates to:
+  /// **'Bedakan huruf besar dan kecil'**
+  String get terminalSearchMatchCase;
+
+  /// Pindah ke hasil cari di atasnya (lebih lama); juga tombol Enter keyboard. Sama dengan desktop.
+  ///
+  /// In id, this message translates to:
+  /// **'Sebelumnya'**
+  String get terminalSearchPrevious;
+
+  /// Pindah ke hasil cari di bawahnya (lebih baru). Sama dengan desktop.
+  ///
+  /// In id, this message translates to:
+  /// **'Berikutnya'**
+  String get terminalSearchNext;
+
+  /// Menutup kotak cari terminal.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup pencarian'**
+  String get terminalSearchClose;
+
+  /// Jumlah hasil saat teks tidak ditemukan.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada'**
+  String get terminalSearchNone;
+
+  /// Hasil yang sedang dipilih dari seluruh hasil, mis. 3 dari 12.
+  ///
+  /// In id, this message translates to:
+  /// **'{current} dari {total}'**
+  String terminalSearchCount(int current, int total);
+
+  /// Jumlah hasil cari melewati batas penanda.
+  ///
+  /// In id, this message translates to:
+  /// **'Lebih dari {total}'**
+  String terminalSearchMany(int total);
+
   /// Tombol memutus sambungan.
   ///
   /// In id, this message translates to:

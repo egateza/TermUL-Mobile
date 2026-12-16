@@ -17,6 +17,8 @@ class TermulIconButton extends StatelessWidget {
     required this.onPressed,
     this.tone = IconButtonTone.plain,
     this.pressed = false,
+    this.tooltipKey,
+    this.tooltipOnLongPress = true,
   });
 
   final TermulIconName icon;
@@ -27,10 +29,19 @@ class TermulIconButton extends StatelessWidget {
   /// Keadaan menyala (isian `accent`), bukan mengganti ikon.
   final bool pressed;
 
+  /// Untuk menampilkan tooltip dari luar (`TooltipState.ensureTooltipVisible`).
+  final GlobalKey<TooltipState>? tooltipKey;
+
+  /// `false` bila tekan tahan dipakai untuk hal lain (mis. menggeser tombol); tooltip lalu dimunculkan lewat
+  /// [tooltipKey].
+  final bool tooltipOnLongPress;
+
   @override
   Widget build(BuildContext context) {
     return Tooltip(
+      key: tooltipKey,
       message: label,
+      triggerMode: tooltipOnLongPress ? null : TooltipTriggerMode.manual,
       child: Pressable(
         onPressed: onPressed,
         semanticLabel: label,

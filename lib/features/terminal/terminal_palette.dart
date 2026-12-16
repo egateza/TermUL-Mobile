@@ -10,6 +10,11 @@ import '../../core/theme/termul_theme.dart';
 /// bisa dipakai karena teks tidak digambar ulang).
 const terminalSelectionOverlay = Color(0x8C3E7CA8);
 
+/// Penanda hasil cari terminal. Sama seperti seleksi, xterm 4.0.0 menggambarnya di atas teks, jadi dipakai `accent`
+/// tembus pandang: hasil lain 30%, hasil yang dipilih 60% (keputusan baru, perlu masuk ke desain).
+const terminalSearchHitOverlay = Color(0x4DF0B34A);
+const terminalSearchCurrentOverlay = Color(0x99F0B34A);
+
 /// Warna terminal untuk `xterm`. Latar, teks, kursor, seleksi, hijau (prompt), biru (path), merah, kuning, dan
 /// abu-abu berasal dari token `terminal-*`, `ok`, `info`, `bad`, `accent`. Magenta dan sian tidak ada di
 /// `tokens.json`; nilainya dipilih di sini supaya `htop`, `vim`, dan `ls --color` terbaca di latar gelap

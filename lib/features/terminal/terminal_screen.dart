@@ -10,6 +10,7 @@ import '../../core/models/host_profile.dart';
 import '../../core/models/snippet.dart';
 import '../../core/platform/bell_vibrator.dart';
 import '../../core/platform/screen_awake.dart';
+import '../../core/storage/ui_state_repository.dart' show ButtonPosition;
 import '../../core/theme/termul_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/pressable.dart';
@@ -32,6 +33,8 @@ import 'terminal_bell.dart';
 import 'terminal_cursor.dart';
 import 'terminal_hold_menu.dart';
 import 'terminal_palette.dart';
+import 'terminal_search.dart';
+import 'terminal_search_bar.dart';
 import 'terminal_session.dart';
 import 'terminal_transcript.dart';
 
@@ -68,6 +71,8 @@ class TerminalScreen extends StatefulWidget {
     this.bellVibrator = const MethodChannelBellVibrator(),
     this.cursorShape = CursorShape.underline,
     this.cursorBlink = true,
+    this.searchButton,
+    this.onSearchButtonMoved,
     this.quickKeys = const QuickKeySettings(),
     this.onKeepInBackground,
     this.keepAliveEnabled = true,
@@ -121,6 +126,12 @@ class TerminalScreen extends StatefulWidget {
 
   /// Kursor berkedip (pengaturan Terminal); tidak berkedip bila animasi dikurangi di sistem.
   final bool cursorBlink;
+
+  /// Posisi tombol cari yang diingat; null = kanan atas.
+  final ButtonPosition? searchButton;
+
+  /// Tombol cari selesai digeser (tekan tahan lalu seret) ke posisi baru.
+  final ValueChanged<ButtonPosition>? onSearchButtonMoved;
 
   /// Susunan dua baris tombol cepat dari Pengaturan > Tombol cepat.
   final QuickKeySettings quickKeys;
@@ -193,6 +204,25 @@ class _TerminalScreenState extends State<TerminalScreen> {
   /// Panduan langkah setelah "Pilih teks"; hilang setelah gagang dilepas dua kali atau seleksi berakhir.
   SelectionGuide? _guide;
 
+  /// Pencarian teks di terminal (tombol mengambang di pojok kanan atas, kotak cari seperti TermUL desktop).
+  late final TerminalSearch _search = TerminalSearch(terminal: _session.terminal, controller: _controller)
+    ..addListener(_revealMatch);
+  int _revealedJumps = 0;
+
+  /// Berapa kali kotak cari dibuka (kunci kotak cari).
+  int _searchOpens = 0;
+
+  /// Pojok tombol cari; kotak cari ikut di atas atau bawah area terminal.
+  late ButtonPosition? _searchCorner = widget.searchButton == null ? null : nearestCorner(widget.searchButton!);
+
+  void _searchButtonMoved(ButtonPosition corner) {
+    setState(() => _searchCorner = corner);
+    widget.onSearchButtonMoved?.call(corner);
+  }
+
+  /// Terminal memegang fokus (keyboard terbuka) saat kotak cari dibuka; dikembalikan saat ditutup.
+  bool _focusBeforeSearch = false;
+
   @override
   void initState() {
     super.initState();
@@ -220,6 +250,7 @@ class _TerminalScreenState extends State<TerminalScreen> {
     if (_session.onInput == _clearSelectionOnInput) _session.onInput = null;
     if (_session.onBell == _onBell) _session.onBell = null;
     if (_session.onExit == _onExit) _session.onExit = null;
+    _search.dispose();
     _controller.dispose();
     _focus.dispose();
     _scrollController.dispose();
@@ -268,6 +299,47 @@ class _TerminalScreenState extends State<TerminalScreen> {
     if (!c.hasClients || !c.position.hasContentDimensions) return;
     final show = c.position.maxScrollExtent - c.position.pixels > 24;
     if (show != _showScrollToBottom && mounted) setState(() => _showScrollToBottom = show);
+  }
+
+  void _openSearch() {
+    _focusBeforeSearch = _focus.hasFocus;
+    _closePasteMenu();
+    setState(() {
+      _searchOpens++;
+      _search.open();
+    });
+  }
+
+  void _closeSearch() {
+    setState(_search.close);
+    // Kotak cari masih tampil selama animasi tutup; fokusnya dilepas sekarang supaya keyboard ikut tertutup.
+    if (_focusBeforeSearch) {
+      _focus.requestFocus();
+    } else {
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
+  }
+
+  /// Menggulir terminal ke hasil cari yang dipilih bila belum terlihat (tidak tertutup kotak cari), lalu
+  /// menaruhnya di tengah. Hanya setelah aksi pengguna ([TerminalSearch.jumps]), bukan saat keluaran baru masuk.
+  void _revealMatch() {
+    if (_search.jumps == _revealedJumps) return;
+    _revealedJumps = _search.jumps;
+    final m = _search.currentMatch;
+    final view = _viewKey.currentState;
+    final c = _scrollController;
+    if (m == null || view == null || !c.hasClients || !c.position.hasContentDimensions) return;
+    final lineH = view.renderTerminal.lineHeight;
+    final p = c.position;
+    final top = m.startY * lineH;
+    final bottom = (m.endY + 1) * lineH;
+    // Kotak cari menutupi bagian atas atau bawah area terminal, mengikuti pojok tombol cari.
+    final atBottom = searchCornerAtBottom(_searchCorner);
+    final coverTop = atBottom ? 0.0 : TerminalSearchBar.overlap;
+    final coverBottom = atBottom ? TerminalSearchBar.overlap : 0.0;
+    if (top >= p.pixels + coverTop && bottom <= p.pixels + p.viewportDimension - coverBottom) return;
+    final target = top - (p.viewportDimension - (bottom - top)) / 2;
+    c.jumpTo(target.clamp(p.minScrollExtent, p.maxScrollExtent));
   }
 
   void _scrollToBottom() {
@@ -795,9 +867,15 @@ class _TerminalScreenState extends State<TerminalScreen> {
       builder: (context, _) {
         final (status, word) = _status(l);
         return PopScope(
-          canPop: !_alive,
+          canPop: !_alive && !_search.active,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) _confirmLeave();
+            if (didPop) return;
+            // Tombol kembali menutup kotak cari lebih dulu.
+            if (_search.active) {
+              _closeSearch();
+            } else {
+              _confirmLeave();
+            }
           },
           child: Listener(
             behavior: HitTestBehavior.translucent,
@@ -900,10 +978,29 @@ class _TerminalScreenState extends State<TerminalScreen> {
                                     style: widget.handleStyle,
                                     onDragEnd: _advanceGuide,
                                   ),
+                                  TerminalSearchReveal(
+                                    open: _search.active,
+                                    // Kunci baru tiap dibuka: dibuka lagi selagi animasi tutup berjalan tetap mulai
+                                    // dengan kolom kosong.
+                                    bar: TerminalSearchBar(
+                                      key: ValueKey(_searchOpens),
+                                      search: _search,
+                                      onClose: _closeSearch,
+                                    ),
+                                    button: TerminalSearchButton(onPressed: _openSearch),
+                                    buttonAt: _searchCorner,
+                                    onButtonMoved: _searchButtonMoved,
+                                  ),
                                   if (_showScrollToBottom)
                                     Positioned(
-                                      right: TermulSpacing.space3,
-                                      bottom: TermulSpacing.space3,
+                                      // Tombol cari di pojok kanan bawah: "Ke bawah" bergeser ke kirinya. Kotak cari di bawah:
+                                      // "Ke bawah" naik ke atasnya.
+                                      right: !_search.active && _searchCorner == (x: 1.0, y: 1.0)
+                                          ? 2 * TermulSpacing.space3 + TerminalSearchButton.size
+                                          : TermulSpacing.space3,
+                                      bottom: _search.active && searchCornerAtBottom(_searchCorner)
+                                          ? TerminalSearchBar.overlap + TermulSpacing.space3
+                                          : TermulSpacing.space3,
                                       child: Pressable(
                                         onPressed: _scrollToBottom,
                                         semanticLabel: l.terminalScrollToBottom,

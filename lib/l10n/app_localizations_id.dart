@@ -292,6 +292,40 @@ class AppLocalizationsId extends AppLocalizations {
   String get terminalScrollToBottom => 'Ke bawah';
 
   @override
+  String get terminalSearchOpen => 'Cari di terminal';
+
+  @override
+  String get terminalSearchField => 'Cari di terminal';
+
+  @override
+  String get terminalSearchPlaceholder => 'Cari di terminal';
+
+  @override
+  String get terminalSearchMatchCase => 'Bedakan huruf besar dan kecil';
+
+  @override
+  String get terminalSearchPrevious => 'Sebelumnya';
+
+  @override
+  String get terminalSearchNext => 'Berikutnya';
+
+  @override
+  String get terminalSearchClose => 'Tutup pencarian';
+
+  @override
+  String get terminalSearchNone => 'Tidak ada';
+
+  @override
+  String terminalSearchCount(int current, int total) {
+    return '$current dari $total';
+  }
+
+  @override
+  String terminalSearchMany(int total) {
+    return 'Lebih dari $total';
+  }
+
+  @override
   String get actionDisconnect => 'Putuskan';
 
   @override

@@ -398,6 +398,59 @@
   "@terminalScrollToBottom": {
     "description": "Tombol menggulir terminal ke baris terbaru."
   },
+  "terminalSearchOpen": "Cari di terminal",
+  "@terminalSearchOpen": {
+    "description": "Tombol mengambang yang membuka kotak cari terminal; juga isi tooltip saat ditekan tahan."
+  },
+  "terminalSearchField": "Cari di terminal",
+  "@terminalSearchField": {
+    "description": "Label kolom cari terminal (dibaca pembaca layar)."
+  },
+  "terminalSearchPlaceholder": "Cari di terminal",
+  "@terminalSearchPlaceholder": {
+    "description": "Placeholder kolom cari terminal."
+  },
+  "terminalSearchMatchCase": "Bedakan huruf besar dan kecil",
+  "@terminalSearchMatchCase": {
+    "description": "Tombol Aa di kotak cari terminal."
+  },
+  "terminalSearchPrevious": "Sebelumnya",
+  "@terminalSearchPrevious": {
+    "description": "Pindah ke hasil cari di atasnya (lebih lama); juga tombol Enter keyboard. Sama dengan desktop."
+  },
+  "terminalSearchNext": "Berikutnya",
+  "@terminalSearchNext": {
+    "description": "Pindah ke hasil cari di bawahnya (lebih baru). Sama dengan desktop."
+  },
+  "terminalSearchClose": "Tutup pencarian",
+  "@terminalSearchClose": {
+    "description": "Menutup kotak cari terminal."
+  },
+  "terminalSearchNone": "Tidak ada",
+  "@terminalSearchNone": {
+    "description": "Jumlah hasil saat teks tidak ditemukan."
+  },
+  "terminalSearchCount": "{current} dari {total}",
+  "@terminalSearchCount": {
+    "description": "Hasil yang sedang dipilih dari seluruh hasil, mis. 3 dari 12.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "terminalSearchMany": "Lebih dari {total}",
+  "@terminalSearchMany": {
+    "description": "Jumlah hasil cari melewati batas penanda.",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "actionDisconnect": "Putuskan",
   "@actionDisconnect": {
     "description": "Tombol memutus sambungan."
