@@ -4,7 +4,7 @@ Klien SSH pribadi untuk Android, dibuat dengan Flutter. Pendampingnya adalah Ter
 
 Baca dulu sebelum menulis kode:
 
-- `docs/design/SUMBER.md`: asal dan versi dokumentasi desain.
+- `docs/design/SUMBER.md`: asal dokumentasi desain (dulu salinan artifact; sejak 2026-12-16 `docs/design/` sendiri yang menjadi acuan).
 - `docs/design/spike.md` dan `docs/design/spike-temuan.md`: hasil uji teknis, masalah yang sudah ketemu, dan kode yang terbukti jalan (lampiran A1 dan seterusnya).
 - `docs/design/android.md`: rancangan menjaga koneksi di latar belakang (belum diuji).
 - `docs/design/README.md`, `tokens.json`, `flutter.md`, `motion.md`, `streak.md`: desain visual dan perilaku.
@@ -43,20 +43,14 @@ Baca dulu sebelum menulis kode:
 4. Lisensi: sebelum menambah paket, periksa lisensinya dan catat di `docs/`.
 5. Tulis kode produksi: tangani galat, tutup sumber daya (`SSHClient`, sesi, `Terminal`) di `dispose`, jangan memblokir thread UI saat keluaran deras.
 6. Jangan memasukkan kredensial server, kunci privat, atau token ke repo, termasuk contoh dan tes.
-7. Bila ada keputusan baru atau temuan baru, tulis di `docs/` dan beri tahu bahwa artifact desain perlu diperbarui.
-8. **Desain sistem dan prototipe adalah acuan yang harus diikuti.** Warna, ukuran, tata letak, teks, dan perilaku di aplikasi mengikuti artifact desain (`docs/design/`). Jangan mengubah desain supaya cocok dengan kode.
-   - **Tambahan** (layar, komponen, varian, atau perilaku baru yang tidak bertentangan dengan desain) dimasukkan ke kedua artifact di irisan yang sama: design system (`README.md`, berkas komponen, `tokens.json`) dan prototipe (`prototype/*.dc.html` dan `canvas.json`; layar atau varian baru dibuat sebagai contoh baru di kanvas).
+7. Bila ada keputusan baru atau temuan baru, tulis di `docs/`.
+8. **Desain sistem dan prototipe di `docs/design/` adalah acuan yang harus diikuti** (artifact claude.ai tidak dipakai lagi sejak 2026-12-16; keputusan pemilik). Warna, ukuran, tata letak, teks, dan perilaku di aplikasi mengikuti `docs/design/`. Jangan mengubah desain supaya cocok dengan kode.
+   - **Tambahan** (layar, komponen, varian, atau perilaku baru yang tidak bertentangan dengan desain) ditulis langsung ke `docs/design/` di irisan yang sama: design system (`README.md`, `components/*/README.md`, `tokens.json`, `motion.md`) dan prototipe (`prototype/*.dc.html` dan `canvas.json`; layar atau varian baru dibuat sebagai contoh baru di kanvas). Render prototipe yang diubah di Chrome bila ada akses browser; bila tidak, sebutkan bahwa belum dirender.
    - **Kondisi yang tidak bisa atau belum bisa diterapkan** (batasan paket, platform, atau belum dibuat) tidak mengubah desain: desain tetap seperti semula, dan yang ditambahkan hanya catatan di README bagian "Catatan dari implementasi Flutter" (apa yang berbeda, alasannya, dan apa yang perlu agar bisa sesuai). Catat juga di `docs/implementation-plan.md`.
-   - Bila ragu apakah sesuatu tambahan atau penyimpangan, tanyakan sebelum menulis kode atau mengubah artifact.
-9. **Alur artifact desain: staging dulu, publish setelah siap** (publish sudah disetujui pemilik untuk perubahan semacam ini; diperketat 2026-10-27).
-   1. **Staging.** Setiap perubahan atau tambahan desain ditulis dulu di `docs/design/.staging/<nama-irisan>/`, bukan langsung di `docs/design/`. Isinya salinan utuh berkas yang diubah atau ditambah (nama sama seperti di artifact, mis. `prototype/Settings.dc.html`, `README.md`, `canvas.json`) dan `README-change.md` (apa yang berubah, alasannya, artifact mana, status). Staging boleh diperbarui berkali-kali selama irisan berjalan.
-   2. **Siap publish** bila desainnya sudah final untuk irisan itu, prototipe yang diubah sudah dirender di Chrome tanpa galat, dan `README-change.md` lengkap.
-   3. **Sebelum publish:** baca berkas yang sama dari artifact lewat `read` dengan `path` dan bandingkan dengan `docs/design/`. Bila artifact lebih baru, gabungkan dulu ke staging; jangan menimpa perubahan orang lain.
-   4. **Publish** isi staging ke artifact. Jangan mengklaim artifact sudah sinkron sebelum publish berhasil.
-   5. **Setelah publish berhasil:** salin berkas dari staging ke `docs/design/`, catat versi baru dan isi perubahan di `docs/design/SUMBER.md` dan `docs/implementation-plan.md`, lalu hapus folder staging irisan itu.
-   6. **Bila artifact tidak terjangkau** (mis. login ke organisasi lain): perubahan tetap di staging, jangan dipindah ke `docs/design/`. Sebutkan bahwa artifact belum diperbarui.
-10. **Commit setiap update yang sudah sesuai** (izin tetap dari pemilik; tidak perlu menunggu diminta lagi). Sebuah update "sesuai" bila: `flutter analyze` bersih, `flutter test` lulus, dokumentasi tercatat di `docs/implementation-plan.md` (termasuk apa yang belum teruji di HP), dan bagian desainnya selaras (tambahan sudah masuk ke artifact, atau kondisi yang belum bisa diterapkan sudah dicatat di README sesuai butir 8). Satu commit per irisan yang utuh, pesan dalam Bahasa Indonesia mengikuti gaya riwayat yang ada, ditutup dengan baris atribusi dari harness. Jangan memasukkan kredensial, kunci, atau berkas uji (mis. folder `ssh_test`) ke commit. Yang boleh otomatis hanya commit lokal: **`git push`, ubah riwayat (`--amend`, `rebase`, `reset`), dan hapus cabang tetap menunggu perintah pemilik.** Bila sebuah update belum sesuai (mis. artifact desain belum diperbarui), jangan commit; sebutkan apa yang masih kurang.
+   - Bila ragu apakah sesuatu tambahan atau penyimpangan, tanyakan sebelum menulis kode atau mengubah desain.
+9. **Folder `docs/design/.staging/`** berisi draf dari masa artifact yang belum sempat dipublish. Draf itu belum menjadi acuan sampai digabung ke `docs/design/`; saat menyentuh bagian yang sama, gabungkan drafnya lebih dulu lalu hapus folder irisan itu. Jangan membuat staging baru.
+10. **Commit setiap update yang sudah sesuai** (izin tetap dari pemilik; tidak perlu menunggu diminta lagi). Sebuah update "sesuai" bila: `flutter analyze` bersih, `flutter test` lulus, dokumentasi tercatat di `docs/implementation-plan.md` (termasuk apa yang belum teruji di HP), dan bagian desainnya selaras (tambahan sudah masuk ke `docs/design/`, atau kondisi yang belum bisa diterapkan sudah dicatat di README sesuai butir 8). Satu commit per irisan yang utuh, pesan dalam Bahasa Indonesia mengikuti gaya riwayat yang ada, ditutup dengan baris atribusi dari harness. Jangan memasukkan kredensial, kunci, atau berkas uji (mis. folder `ssh_test`) ke commit. Yang boleh otomatis hanya commit lokal: **`git push`, ubah riwayat (`--amend`, `rebase`, `reset`), dan hapus cabang tetap menunggu perintah pemilik.** Bila sebuah update belum sesuai (mis. desain di `docs/design/` belum diperbarui), jangan commit; sebutkan apa yang masih kurang.
 
 ## Dokumentasi desain
 
-`docs/design/` adalah salinan dari dua artifact (lihat `SUMBER.md`). Bila artifact diperbarui, salin ulang dan perbarui tanggal serta versi di `SUMBER.md`. Jangan mengubah salinan ini langsung: perubahan desain lewat `docs/design/.staging/` dan baru masuk ke sini setelah publish berhasil (butir 9).
+`docs/design/` adalah acuan desain. Ubah langsung di sini sesuai butir 8 dan catat apa yang berubah di `docs/implementation-plan.md`. `SUMBER.md` hanya merekam riwayat saat masih disalin dari artifact; tidak perlu diperbarui lagi.

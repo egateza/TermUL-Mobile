@@ -1,5 +1,7 @@
 ﻿# Sumber dokumentasi desain
 
+**Sejak 2026-12-16 artifact tidak dipakai lagi (keputusan pemilik):** `docs/design/` menjadi acuan dan diubah langsung (lihat `AGENTS.md` butir 8). Catatan di bawah adalah riwayat masa artifact.
+
 **Dipublish 2026-10-27 (unduhan pembaruan di latar belakang):** prototipe versi 75 (`1793104448-3b4b`; dari versi 74 berubah `Settings.dc.html` (keterangan "Unduhan tetap berjalan walau aplikasi ditutup." di keadaan `mengunduh`), `canvas.json` (papan 6e di x 6110, y 0), dan berkas baru `SettingsUpdateDownloading.dc.html` (6e); semuanya digabung di atas versi artifact yang dibaca ulang, 6e dirender di Chrome), design system versi 76 (`1793104452-9fef`; hanya `README.md`: butir "Unduhan pembaruan di latar belakang").
 
 **Dipublish 2026-10-27 (gestur seleksi SFTP):** design system versi 75 (`1793103078-c3b5`; dari versi 74 hanya `README.md`: kalimat "Seleksi ganda dan unduh folder" di butir SFTP, sentuh singkat memindahkan pilihan, sentuh tahan menambah item). Prototipe tidak berubah.
