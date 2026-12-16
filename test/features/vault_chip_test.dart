@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:termul_mobile/app_providers.dart';
 import 'package:termul_mobile/core/models/app_settings.dart';
+import 'package:termul_mobile/features/settings/settings_page.dart';
 import 'package:termul_mobile/features/settings/settings_screen.dart';
 
 import 'hosts_ui_harness.dart';
@@ -59,6 +60,8 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Pengaturan'));
       await tester.pumpAndSettle();
       expect(find.byType(SettingsScreen), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('settings-category-security')));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Jangan kunci vault'),
         300,
@@ -114,7 +117,7 @@ void main() {
       expect(h.lock.alwaysOpen, isFalse);
       expect(saved.last.security.vaultAlwaysOpen, isFalse);
       expect(
-        ProviderScope.containerOf(tester.element(find.byType(SettingsScreen))).read(appSettingsProvider).security,
+        ProviderScope.containerOf(tester.element(find.byType(SettingsPage))).read(appSettingsProvider).security,
         const SecuritySettings(),
       );
     });

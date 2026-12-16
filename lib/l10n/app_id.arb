@@ -4002,5 +4002,84 @@
         "type": "int"
       }
     }
+  },
+  "settingsSftpSection": "SFTP",
+  "@settingsSftpSection": {
+    "description": "Kategori Pengaturan SFTP."
+  },
+  "settingsGeneralSection": "Umum",
+  "@settingsGeneralSection": {
+    "description": "Kategori Pengaturan Umum (bahasa)."
+  },
+  "settingsAboutSection": "Tentang",
+  "@settingsAboutSection": {
+    "description": "Kategori Pengaturan Tentang (pembaruan dan versi)."
+  },
+  "settingsTerminalSummary": "{px} px · Kursor: {cursor}",
+  "@settingsTerminalSummary": {
+    "description": "Ringkasan kategori Terminal di menu Pengaturan.",
+    "placeholders": {
+      "px": {
+        "type": "int"
+      },
+      "cursor": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSftpSummaryOn": "Editor nyala · {count} ekstensi",
+  "@settingsSftpSummaryOn": {
+    "description": "Ringkasan kategori SFTP saat editor file nyala.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSftpSummaryOff": "Editor mati",
+  "@settingsSftpSummaryOff": {
+    "description": "Ringkasan kategori SFTP saat editor file mati."
+  },
+  "settingsConnectionSummaryKeepAlive": "Tetap tersambung di latar belakang",
+  "@settingsConnectionSummaryKeepAlive": {
+    "description": "Ringkasan kategori Koneksi saat koneksi latar belakang nyala."
+  },
+  "settingsConnectionSummaryAuto": "Sambung ulang otomatis",
+  "@settingsConnectionSummaryAuto": {
+    "description": "Ringkasan kategori Koneksi saat sambung ulang otomatis nyala."
+  },
+  "settingsConnectionSummaryManual": "Sambung ulang manual",
+  "@settingsConnectionSummaryManual": {
+    "description": "Ringkasan kategori Koneksi saat sambung ulang otomatis mati."
+  },
+  "settingsSecuritySummaryLocked": "Vault dikunci",
+  "@settingsSecuritySummaryLocked": {
+    "description": "Ringkasan kategori Keamanan bawaan."
+  },
+  "settingsSecuritySummaryOpen": "Vault tidak pernah dikunci",
+  "@settingsSecuritySummaryOpen": {
+    "description": "Ringkasan kategori Keamanan saat Jangan kunci vault nyala (warna bahaya)."
+  },
+  "settingsGeneralSummary": "Bahasa: {language}",
+  "@settingsGeneralSummary": {
+    "description": "Ringkasan kategori Umum.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAboutVersion": "Versi {version}",
+  "@settingsAboutVersion": {
+    "description": "Ringkasan kategori Tentang: versi terpasang.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAboutUpdateAvailable": "Pembaruan tersedia",
+  "@settingsAboutUpdateAvailable": {
+    "description": "Ringkasan kategori Tentang saat ada pembaruan."
   }
 }

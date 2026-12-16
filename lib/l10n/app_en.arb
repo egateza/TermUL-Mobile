@@ -785,5 +785,19 @@
   "snippetsImportDone": "{count, plural, =1{1 snippet} other{{count} snippets}} imported",
   "snippetsImportFailed": "The snippet file is invalid or could not be read.",
   "sessionGroupAllLabel": "All sessions, {count} more",
-  "sessionGroupAllTitle": "All sessions ({count})"
+  "sessionGroupAllTitle": "All sessions ({count})",
+  "settingsSftpSection": "SFTP",
+  "settingsGeneralSection": "General",
+  "settingsAboutSection": "About",
+  "settingsTerminalSummary": "{px} px · Cursor: {cursor}",
+  "settingsSftpSummaryOn": "Editor on · {count, plural, =1{1 extension} other{{count} extensions}}",
+  "settingsSftpSummaryOff": "Editor off",
+  "settingsConnectionSummaryKeepAlive": "Stays connected in background",
+  "settingsConnectionSummaryAuto": "Reconnects automatically",
+  "settingsConnectionSummaryManual": "Reconnect manually",
+  "settingsSecuritySummaryLocked": "Vault locks",
+  "settingsSecuritySummaryOpen": "Vault never locks",
+  "settingsGeneralSummary": "Language: {language}",
+  "settingsAboutVersion": "Version {version}",
+  "settingsAboutUpdateAvailable": "Update available"
 }

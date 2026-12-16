@@ -2818,4 +2818,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String sessionGroupAllTitle(int count) {
     return 'All sessions ($count)';
   }
+
+  @override
+  String get settingsSftpSection => 'SFTP';
+
+  @override
+  String get settingsGeneralSection => 'General';
+
+  @override
+  String get settingsAboutSection => 'About';
+
+  @override
+  String settingsTerminalSummary(int px, String cursor) {
+    return '$px px · Cursor: $cursor';
+  }
+
+  @override
+  String settingsSftpSummaryOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count extensions', one: '1 extension');
+    return 'Editor on · $_temp0';
+  }
+
+  @override
+  String get settingsSftpSummaryOff => 'Editor off';
+
+  @override
+  String get settingsConnectionSummaryKeepAlive => 'Stays connected in background';
+
+  @override
+  String get settingsConnectionSummaryAuto => 'Reconnects automatically';
+
+  @override
+  String get settingsConnectionSummaryManual => 'Reconnect manually';
+
+  @override
+  String get settingsSecuritySummaryLocked => 'Vault locks';
+
+  @override
+  String get settingsSecuritySummaryOpen => 'Vault never locks';
+
+  @override
+  String settingsGeneralSummary(String language) {
+    return 'Language: $language';
+  }
+
+  @override
+  String settingsAboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get settingsAboutUpdateAvailable => 'Update available';
 }

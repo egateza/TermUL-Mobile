@@ -144,7 +144,7 @@ class TerminalScreen extends StatefulWidget {
   /// Android bisa memutus sambungan di latar belakang.
   final bool keepAliveEnabled;
 
-  /// Membuka Pengaturan (dari catatan di dialog keluar).
+  /// Membuka Pengaturan > Koneksi (dari catatan di dialog keluar).
   final VoidCallback? onOpenSettings;
 
   /// Membuka SFTP lewat sambungan sesi ini (tombol folder di header). Kosong = tombol tidak ditampilkan.

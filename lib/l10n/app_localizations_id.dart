@@ -2722,4 +2722,54 @@ class AppLocalizationsId extends AppLocalizations {
   String sessionGroupAllTitle(int count) {
     return 'Semua sesi ($count)';
   }
+
+  @override
+  String get settingsSftpSection => 'SFTP';
+
+  @override
+  String get settingsGeneralSection => 'Umum';
+
+  @override
+  String get settingsAboutSection => 'Tentang';
+
+  @override
+  String settingsTerminalSummary(int px, String cursor) {
+    return '$px px · Kursor: $cursor';
+  }
+
+  @override
+  String settingsSftpSummaryOn(int count) {
+    return 'Editor nyala · $count ekstensi';
+  }
+
+  @override
+  String get settingsSftpSummaryOff => 'Editor mati';
+
+  @override
+  String get settingsConnectionSummaryKeepAlive => 'Tetap tersambung di latar belakang';
+
+  @override
+  String get settingsConnectionSummaryAuto => 'Sambung ulang otomatis';
+
+  @override
+  String get settingsConnectionSummaryManual => 'Sambung ulang manual';
+
+  @override
+  String get settingsSecuritySummaryLocked => 'Vault dikunci';
+
+  @override
+  String get settingsSecuritySummaryOpen => 'Vault tidak pernah dikunci';
+
+  @override
+  String settingsGeneralSummary(String language) {
+    return 'Bahasa: $language';
+  }
+
+  @override
+  String settingsAboutVersion(String version) {
+    return 'Versi $version';
+  }
+
+  @override
+  String get settingsAboutUpdateAvailable => 'Pembaruan tersedia';
 }

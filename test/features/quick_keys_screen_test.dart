@@ -8,15 +8,14 @@ import 'package:termul_mobile/features/settings/quick_keys_screen.dart';
 import 'fake_keepalive.dart';
 import 'hosts_ui_harness.dart';
 
-/// Membuka Pengaturan lalu "Tombol cepat", dengan penyimpanan palsu yang mencatat setiap simpanan.
+/// Membuka Pengaturan > Terminal lalu "Tombol cepat", dengan penyimpanan palsu yang mencatat setiap simpanan.
 Future<List<AppSettings>> _open(WidgetTester tester, {AppSettings initial = const AppSettings()}) async {
   final saved = <AppSettings>[];
-  final h = Harness(
-    settings: initial,
-    saveSettings: (s) async => saved.add(s),
-  );
+  final h = Harness(settings: initial, saveSettings: (s) async => saved.add(s));
   await h.pump(tester, overrides: [keepAlivePlatformProvider.overrideWithValue(FakeKeepAlive())]);
   await tester.tap(find.bySemanticsLabel('Pengaturan'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey('settings-category-terminal')));
   await tester.pumpAndSettle();
   final row = find.text('Tombol cepat');
   await tester.scrollUntilVisible(
@@ -40,9 +39,7 @@ QuickKeySettings _current(WidgetTester tester) =>
 Future<void> _scrollTo(WidgetTester tester, Finder finder) => tester.scrollUntilVisible(
   finder,
   200,
-  scrollable: find
-      .descendant(of: find.byType(QuickKeysScreen), matching: find.byType(Scrollable))
-      .first,
+  scrollable: find.descendant(of: find.byType(QuickKeysScreen), matching: find.byType(Scrollable)).first,
 );
 
 void main() {
@@ -89,7 +86,9 @@ void main() {
   testWidgets('Kembalikan bawaan memulihkan susunan awal', (tester) async {
     await _open(
       tester,
-      initial: const AppSettings(quickKeys: QuickKeySettings(row1: ['esc'], row2: ['tab'])),
+      initial: const AppSettings(
+        quickKeys: QuickKeySettings(row1: ['esc'], row2: ['tab']),
+      ),
     );
     expect(find.text('1/10'), findsNWidgets(2));
     await _scrollTo(tester, find.text('Kembalikan bawaan'));

@@ -4,6 +4,7 @@ import 'package:termul_mobile/app_providers.dart';
 import 'package:termul_mobile/core/models/app_settings.dart';
 import 'package:termul_mobile/features/connect/session_manager.dart';
 import 'package:termul_mobile/features/sessions/sessions_screen.dart';
+import 'package:termul_mobile/features/settings/connection_settings_screen.dart';
 import 'package:termul_mobile/features/terminal/terminal_screen.dart';
 import 'package:termul_mobile/shared/widgets/host_row.dart';
 
@@ -42,6 +43,15 @@ void main() {
     await tester.tap(find.text('Batal'));
     await tester.pumpAndSettle();
     expect(find.byType(TerminalScreen), findsOneWidget, reason: 'Batal tetap di terminal');
+  });
+
+  testWidgets('Buka Pengaturan di catatan langsung membuka Pengaturan > Koneksi', (tester) async {
+    await start(tester);
+    await pressBack(tester);
+    await tester.tap(find.text('Buka Pengaturan'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ConnectionSettingsScreen), findsOneWidget);
+    expect(find.text('Pertahankan koneksi di latar belakang'), findsOneWidget);
   });
 
   testWidgets('catatan tidak muncul bila pengaturan latar belakang menyala', (tester) async {

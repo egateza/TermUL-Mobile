@@ -153,6 +153,8 @@ class _Setup {
     await tester.tap(find.text('Pengaturan'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('settings-category-about')));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('version-footer')),
       300,
@@ -160,6 +162,13 @@ class _Setup {
           .byWidgetPredicate((widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down)
           .first,
     );
+    await tester.pumpAndSettle();
+  }
+
+  /// Kembali dari halaman Tentang ke menu Pengaturan. Bilah tab di bawah halaman kategori tidak diperbarui selama
+  /// tertutup (Riverpod menjeda widget yang tidak terlihat), jadi titik tab dicek setelah kembali.
+  Future<void> back(WidgetTester tester) async {
+    await tester.tap(find.bySemanticsLabel('Kembali'));
     await tester.pumpAndSettle();
   }
 
@@ -172,6 +181,7 @@ class _Setup {
 }
 
 Finder get _dot => find.byKey(const ValueKey('nav-dot-settings'));
+Finder get _aboutDot => find.byKey(const ValueKey('settings-dot-Tentang'));
 
 void main() {
   group('unduhan lewat DownloadManager (tetap berjalan walau aplikasi ditutup)', () {
@@ -333,6 +343,9 @@ void main() {
     await tester.tap(find.text('Periksa'));
     await tester.pumpAndSettle();
     expect(setup.service.latestCalls, 2);
+    await setup.back(tester);
+    expect(_aboutDot, findsNothing);
+    expect(find.text('Pembaruan tersedia'), findsNothing);
   });
 
   testWidgets('ada versi baru: lencana titik di tab Pengaturan dengan nama aksesibilitas, rincian rilis di layar', (
@@ -342,7 +355,13 @@ void main() {
     await setup.launch(tester);
     expect(_dot, findsOneWidget);
     expect(find.bySemanticsLabel('Pengaturan, pembaruan tersedia'), findsOneWidget);
-    await setup.openSettings(tester);
+    await tester.tap(find.text('Pengaturan'));
+    await tester.pumpAndSettle();
+    // Di menu Pengaturan, baris Tentang ikut bertitik dan menyebut pembaruan.
+    expect(_aboutDot, findsOneWidget);
+    expect(find.bySemanticsLabel('Tentang, Pembaruan tersedia'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('settings-category-about')));
+    await tester.pumpAndSettle();
     expect(find.text('Versi 0.2.0 tersedia'), findsOneWidget);
     expect(find.text('Ukuran 25 MB'), findsOneWidget);
     expect(find.text('Perbaikan sambung ulang di HyperOS.'), findsOneWidget);
@@ -395,6 +414,7 @@ void main() {
     await tester.tap(find.text('Coba lagi'));
     await tester.pumpAndSettle();
     expect(find.text('Versi 0.2.0 tersedia'), findsOneWidget);
+    await setup.back(tester);
     expect(_dot, findsOneWidget);
   });
 
@@ -405,6 +425,7 @@ void main() {
     await setup.openSettings(tester);
     expect(find.text('Gagal memeriksa'), findsOneWidget);
     expect(find.text('Tanda tangan rilis tidak sah, jadi pembaruan ditolak.'), findsOneWidget);
+    await setup.back(tester);
     expect(_dot, findsNothing);
   });
 
@@ -426,7 +447,6 @@ void main() {
     setup.service.finish();
     await tester.pumpAndSettle();
     expect(find.text('Versi 0.2.0 siap dipasang'), findsOneWidget);
-    expect(_dot, findsOneWidget);
     await tester.ensureVisible(find.text('Pasang'));
     await tester.tap(find.text('Pasang'));
     await tester.pumpAndSettle();
@@ -435,6 +455,8 @@ void main() {
       setup.uiState.pendingNotes,
       const PendingNotes(versionCode: 2, version: '0.2.0', notes: 'Perbaikan sambung ulang di HyperOS.'),
     );
+    await setup.back(tester);
+    expect(_dot, findsOneWidget);
   });
 
   for (final (name, mutate) in <(String, void Function(FakeUpdatePlatform))>[

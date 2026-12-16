@@ -4807,6 +4807,90 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Semua sesi ({count})'**
   String sessionGroupAllTitle(int count);
+
+  /// Kategori Pengaturan SFTP.
+  ///
+  /// In id, this message translates to:
+  /// **'SFTP'**
+  String get settingsSftpSection;
+
+  /// Kategori Pengaturan Umum (bahasa).
+  ///
+  /// In id, this message translates to:
+  /// **'Umum'**
+  String get settingsGeneralSection;
+
+  /// Kategori Pengaturan Tentang (pembaruan dan versi).
+  ///
+  /// In id, this message translates to:
+  /// **'Tentang'**
+  String get settingsAboutSection;
+
+  /// Ringkasan kategori Terminal di menu Pengaturan.
+  ///
+  /// In id, this message translates to:
+  /// **'{px} px · Kursor: {cursor}'**
+  String settingsTerminalSummary(int px, String cursor);
+
+  /// Ringkasan kategori SFTP saat editor file nyala.
+  ///
+  /// In id, this message translates to:
+  /// **'Editor nyala · {count} ekstensi'**
+  String settingsSftpSummaryOn(int count);
+
+  /// Ringkasan kategori SFTP saat editor file mati.
+  ///
+  /// In id, this message translates to:
+  /// **'Editor mati'**
+  String get settingsSftpSummaryOff;
+
+  /// Ringkasan kategori Koneksi saat koneksi latar belakang nyala.
+  ///
+  /// In id, this message translates to:
+  /// **'Tetap tersambung di latar belakang'**
+  String get settingsConnectionSummaryKeepAlive;
+
+  /// Ringkasan kategori Koneksi saat sambung ulang otomatis nyala.
+  ///
+  /// In id, this message translates to:
+  /// **'Sambung ulang otomatis'**
+  String get settingsConnectionSummaryAuto;
+
+  /// Ringkasan kategori Koneksi saat sambung ulang otomatis mati.
+  ///
+  /// In id, this message translates to:
+  /// **'Sambung ulang manual'**
+  String get settingsConnectionSummaryManual;
+
+  /// Ringkasan kategori Keamanan bawaan.
+  ///
+  /// In id, this message translates to:
+  /// **'Vault dikunci'**
+  String get settingsSecuritySummaryLocked;
+
+  /// Ringkasan kategori Keamanan saat Jangan kunci vault nyala (warna bahaya).
+  ///
+  /// In id, this message translates to:
+  /// **'Vault tidak pernah dikunci'**
+  String get settingsSecuritySummaryOpen;
+
+  /// Ringkasan kategori Umum.
+  ///
+  /// In id, this message translates to:
+  /// **'Bahasa: {language}'**
+  String settingsGeneralSummary(String language);
+
+  /// Ringkasan kategori Tentang: versi terpasang.
+  ///
+  /// In id, this message translates to:
+  /// **'Versi {version}'**
+  String settingsAboutVersion(String version);
+
+  /// Ringkasan kategori Tentang saat ada pembaruan.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembaruan tersedia'**
+  String get settingsAboutUpdateAvailable;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

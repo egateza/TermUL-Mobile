@@ -60,7 +60,7 @@
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "6 · Pengaturan (bagian Pembaruan dan versi di paling bawah)",
+   "title": "6 · Pengaturan: menu kategori (Terminal, SFTP, Koneksi, Keamanan, Umum, Tentang); ketuk baris untuk membuka halamannya",
    "is_interactive": true,
    "radius": 28
   },
@@ -676,7 +676,7 @@
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "6c · Pengaturan: pembaruan tersedia (titik di tab Pengaturan, catatan rilis, Unduh dan pasang; versi dan build di baris terakhir)",
+   "title": "6c · Pengaturan > Tentang: pembaruan tersedia (titik di tab Pengaturan dan baris Tentang, catatan rilis, Unduh dan pasang; versi dan build di baris terakhir)",
    "is_interactive": true,
    "radius": 28
   },

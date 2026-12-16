@@ -4,12 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:termul_mobile/app_providers.dart';
 import 'package:termul_mobile/core/models/app_settings.dart';
 import 'package:termul_mobile/core/theme/termul_theme.dart';
+import 'package:termul_mobile/features/settings/settings_page.dart';
 import 'package:termul_mobile/features/settings/settings_screen.dart';
 
 import 'fake_keepalive.dart';
 import 'hosts_ui_harness.dart';
 
-/// Membuka layar Pengaturan dari daftar host, dengan penyimpanan palsu yang mencatat setiap simpanan.
+/// Membuka Pengaturan dari daftar host lalu kategori [open.category] (bawaan Terminal), dengan penyimpanan palsu yang
+/// mencatat setiap simpanan.
 class _Setup {
   final saved = <AppSettings>[];
   Object? saveError;
@@ -21,7 +23,24 @@ class _Setup {
 
   final keepAlive = FakeKeepAlive();
 
-  Future<Harness> open(WidgetTester tester, {AppSettings initial = const AppSettings()}) async {
+  Future<Harness> open(
+    WidgetTester tester, {
+    AppSettings initial = const AppSettings(),
+    SettingsCategory category = SettingsCategory.terminal,
+  }) async {
+    final h = Harness(settings: initial, saveSettings: save);
+    await h.pump(tester, overrides: [keepAlivePlatformProvider.overrideWithValue(keepAlive)]);
+    await tester.tap(find.bySemanticsLabel('Pengaturan'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    await tester.tap(find.byKey(ValueKey('settings-category-${category.name}')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+    return h;
+  }
+
+  /// Membuka menu Pengaturan saja, tanpa masuk kategori.
+  Future<Harness> openMenu(WidgetTester tester, {AppSettings initial = const AppSettings()}) async {
     final h = Harness(settings: initial, saveSettings: save);
     await h.pump(tester, overrides: [keepAlivePlatformProvider.overrideWithValue(keepAlive)]);
     await tester.tap(find.bySemanticsLabel('Pengaturan'));
@@ -31,8 +50,17 @@ class _Setup {
   }
 }
 
+Finder _row(SettingsCategory category) => find.byKey(ValueKey('settings-category-${category.name}'));
+
+/// Teks [text] ada di baris kategori [category] pada menu Pengaturan.
+void _expectRowText(SettingsCategory category, String text) => expect(
+  find.descendant(of: _row(category), matching: find.text(text)),
+  findsOneWidget,
+  reason: category.name,
+);
+
 AppSettings _current(WidgetTester tester) =>
-    ProviderScope.containerOf(tester.element(find.byType(SettingsScreen))).read(appSettingsProvider);
+    ProviderScope.containerOf(tester.element(find.byType(SettingsPage))).read(appSettingsProvider);
 
 double _previewFontSize(WidgetTester tester) {
   final text = tester.widget<Text>(
@@ -56,10 +84,65 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  group('menu kategori', () {
+    testWidgets('enam kategori berurutan dengan ringkasan nilai bawaan', (tester) async {
+      await _Setup().openMenu(tester);
+      final order = [for (final c in SettingsCategory.values) tester.getTopLeft(_row(c)).dy];
+      expect(order, [...order]..sort());
+      _expectRowText(SettingsCategory.terminal, 'Terminal');
+      _expectRowText(SettingsCategory.terminal, '13 px · Kursor: Garis bawah');
+      _expectRowText(SettingsCategory.sftp, 'Editor nyala · 5 ekstensi');
+      _expectRowText(SettingsCategory.connection, 'Sambung ulang otomatis');
+      _expectRowText(SettingsCategory.security, 'Vault dikunci');
+      _expectRowText(SettingsCategory.general, 'Bahasa: Ikuti sistem');
+      _expectRowText(SettingsCategory.about, 'Tentang');
+      expect(find.byKey(const ValueKey('settings-dot-Tentang')), findsNothing);
+      // Menu sebagai tab tidak punya tombol Kembali.
+      expect(find.bySemanticsLabel('Kembali'), findsNothing);
+    });
+
+    testWidgets('ringkasan mengikuti pengaturan; vault tanpa kunci berwarna peringatan', (tester) async {
+      await _Setup().openMenu(
+        tester,
+        initial: const AppSettings(
+          terminal: TerminalSettings(fontSize: 16, cursorShape: CursorShape.bar),
+          sftpEditor: SftpEditorSettings(enabled: false),
+          connection: ConnectionSettings(keepAlive: true),
+          security: SecuritySettings(vaultAlwaysOpen: true),
+          language: AppLanguage.id,
+        ),
+      );
+      _expectRowText(SettingsCategory.terminal, '16 px · Kursor: Garis tegak');
+      _expectRowText(SettingsCategory.sftp, 'Editor mati');
+      _expectRowText(SettingsCategory.connection, 'Tetap tersambung di latar belakang');
+      _expectRowText(SettingsCategory.general, 'Bahasa: Indonesia');
+      final open = tester.widget<Text>(
+        find.descendant(of: _row(SettingsCategory.security), matching: find.text('Vault tidak pernah dikunci')),
+      );
+      expect(open.style?.color, TermulPalette.bad);
+    });
+
+    testWidgets('ringkasan diperbarui setelah mengubah isi kategori lalu kembali', (tester) async {
+      final setup = _Setup();
+      await setup.open(tester);
+      await tester.tap(find.bySemanticsLabel('Besarkan font'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Kembali'));
+      await tester.pumpAndSettle();
+      _expectRowText(SettingsCategory.terminal, '14 px · Kursor: Garis bawah');
+
+      await tester.tap(_row(SettingsCategory.sftp));
+      await tester.pumpAndSettle();
+      expect(find.text('SFTP'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Kembali'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsPage), findsNothing);
+    });
+  });
+
   testWidgets('menampilkan bagian Terminal dengan nilai bawaan dan pratinjau', (tester) async {
     await _Setup().open(tester);
-    expect(find.text('Pengaturan'), findsWidgets);
-    expect(find.text('TERMINAL'), findsOneWidget);
+    expect(find.text('Terminal'), findsOneWidget);
     expect(find.text('Ukuran font'), findsOneWidget);
     expect(find.text('13 px'), findsOneWidget);
     expect(find.text('Tinggi baris'), findsOneWidget);
@@ -69,7 +152,7 @@ void main() {
   });
 
   testWidgets('mematikan Editor file ikut menonaktifkan masukan ekstensi', (tester) async {
-    await _Setup().open(tester);
+    await _Setup().open(tester, category: SettingsCategory.sftp);
     await _scrollTo(tester, find.text('Editor file'));
     await tester.tap(find.text('Editor file'));
     await tester.pumpAndSettle();
@@ -79,7 +162,7 @@ void main() {
   });
 
   testWidgets('kolom ekstensi dan tombol Tambah sebaris dengan tinggi sama', (tester) async {
-    await _Setup().open(tester);
+    await _Setup().open(tester, category: SettingsCategory.sftp);
     final add = find.byKey(const ValueKey('sftp-extension-add'));
     await tester.scrollUntilVisible(
       add,
@@ -151,16 +234,16 @@ void main() {
 
   testWidgets('bahasa: bawaan Ikuti sistem; memilih English tersimpan dan langsung mengganti teks', (tester) async {
     final setup = _Setup();
-    await setup.open(tester);
+    await setup.open(tester, category: SettingsCategory.general);
     expect(_current(tester).language, AppLanguage.system);
-    await _scrollTo(tester, find.text('BAHASA'));
+    expect(find.text('BAHASA'), findsOneWidget);
     expect(find.text('Ikuti sistem'), findsOneWidget);
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
     expect(setup.saved.last.language, AppLanguage.en);
     expect(find.text('LANGUAGE'), findsOneWidget);
     expect(find.text('Follow system'), findsOneWidget);
-    expect(find.text('Settings'), findsWidgets);
+    expect(find.text('General'), findsOneWidget);
 
     await tester.tap(find.text('Indonesia'));
     await tester.pumpAndSettle();
@@ -292,6 +375,10 @@ void main() {
       expect(size.width, greaterThanOrEqualTo(TermulSize.tapMin), reason: label);
       expect(size.height, greaterThanOrEqualTo(TermulSize.tapMin), reason: label);
     }
+    // Layar kategori punya tombol Kembali; menu Pengaturan sebagai tab tidak.
+    await tester.tap(find.bySemanticsLabel('Kembali'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsScreen), findsOneWidget);
     expect(find.bySemanticsLabel('Kembali'), findsNothing);
   });
 
@@ -311,17 +398,8 @@ void main() {
       tester,
     ) async {
       final setup = _Setup();
-      await setup.open(tester);
-      await scrollToKoneksi(tester);
-      // Bagian Streak di bawah membuat daftar lebih panjang: judul bagian bisa sudah tergulir ke atas.
-      await tester.scrollUntilVisible(
-        find.text('KONEKSI'),
-        -100,
-        scrollable: find
-            .byWidgetPredicate((widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down)
-            .first,
-      );
-      expect(find.text('KONEKSI'), findsOneWidget);
+      await setup.open(tester, category: SettingsCategory.connection);
+      expect(find.text('Koneksi'), findsOneWidget);
       await scrollToKoneksi(tester);
       expect(find.text('Pembatasan baterai HP'), findsNothing);
 
@@ -345,7 +423,11 @@ void main() {
       tester,
     ) async {
       final setup = _Setup();
-      await setup.open(tester, initial: const AppSettings(connection: ConnectionSettings(keepAlive: true)));
+      await setup.open(
+        tester,
+        initial: const AppSettings(connection: ConnectionSettings(keepAlive: true)),
+        category: SettingsCategory.connection,
+      );
       await scrollToKoneksi(tester);
       expect(_current(tester).connection.autoReconnect, isTrue);
 
@@ -367,7 +449,7 @@ void main() {
       setup.keepAlive
         ..enabled = false
         ..grantOnRequest = false;
-      await setup.open(tester);
+      await setup.open(tester, category: SettingsCategory.connection);
       await scrollToKoneksi(tester);
       await tester.tap(find.text('Pertahankan koneksi di latar belakang'));
       await tester.pumpAndSettle();
@@ -386,7 +468,11 @@ void main() {
     testWidgets('izin dicabut setelah menyala: status Belum diizinkan dengan tombol Izinkan', (tester) async {
       final setup = _Setup();
       setup.keepAlive.enabled = false;
-      await setup.open(tester, initial: const AppSettings(connection: ConnectionSettings(keepAlive: true)));
+      await setup.open(
+        tester,
+        initial: const AppSettings(connection: ConnectionSettings(keepAlive: true)),
+        category: SettingsCategory.connection,
+      );
       await tester.scrollUntilVisible(
         find.text('Izin notifikasi'),
         200,
@@ -406,7 +492,11 @@ void main() {
 
     testWidgets('Buka pengaturan memanggil platform; mematikan saklar menyimpan mati', (tester) async {
       final setup = _Setup();
-      await setup.open(tester, initial: const AppSettings(connection: ConnectionSettings(keepAlive: true)));
+      await setup.open(
+        tester,
+        initial: const AppSettings(connection: ConnectionSettings(keepAlive: true)),
+        category: SettingsCategory.connection,
+      );
       await tester.scrollUntilVisible(
         find.text('Buka pengaturan'),
         200,

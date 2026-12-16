@@ -162,7 +162,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   /// "Kelola semua" di panel snippet: membuka tab Snippet sebagai layar biasa (tombol kembali sistem menutupnya).
   void _manageSnippets() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SnippetsScreen()));
 
-  void _openSettings() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+  /// Dari catatan "Pertahankan koneksi" di dialog keluar: langsung ke Pengaturan > Koneksi.
+  void _openSettings() => openSettingsCategory(context, SettingsCategory.connection);
 
   void _openGroupTerminal(SessionController controller) {
     if (identical(controller, _c)) return;
