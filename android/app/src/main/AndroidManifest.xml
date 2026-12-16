@@ -16,6 +16,8 @@
     <!-- Membuka penginstal sistem untuk APK pembaruan dari GitHub Releases (UpdateInstaller.kt); tiap pemasangan
          tetap dikonfirmasi pengguna. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- Getar singkat saat server mengirim bell terminal (MainActivity, kanal vibrate). Izin normal, tanpa dialog. -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
 
     <application
         android:label="${appLabel}"

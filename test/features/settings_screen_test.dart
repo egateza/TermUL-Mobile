@@ -41,6 +41,20 @@ double _previewFontSize(WidgetTester tester) {
   return text.textSpan!.style!.fontSize!;
 }
 
+/// Menggulir daftar Pengaturan sampai [finder] dibangun, lalu menaruhnya di tengah layar supaya tidak tertutup bilah
+/// navigasi bawah (isi Pengaturan makin panjang).
+Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    200,
+    scrollable: find
+        .byWidgetPredicate((widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down)
+        .first,
+  );
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('menampilkan bagian Terminal dengan nilai bawaan dan pratinjau', (tester) async {
     await _Setup().open(tester);
@@ -56,13 +70,7 @@ void main() {
 
   testWidgets('mematikan Editor file ikut menonaktifkan masukan ekstensi', (tester) async {
     await _Setup().open(tester);
-    await tester.scrollUntilVisible(
-      find.text('Editor file'),
-      200,
-      scrollable: find
-          .byWidgetPredicate((widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down)
-          .first,
-    );
+    await _scrollTo(tester, find.text('Editor file'));
     await tester.tap(find.text('Editor file'));
     await tester.pumpAndSettle();
     expect(_current(tester).sftpEditor.enabled, isFalse);
@@ -81,9 +89,7 @@ void main() {
           .first,
     );
     await tester.pumpAndSettle();
-    final input = find
-        .ancestor(of: find.byType(TextField), matching: find.byType(Container))
-        .first;
+    final input = find.ancestor(of: find.byType(TextField), matching: find.byType(Container)).first;
     final inputRect = tester.getRect(input);
     final addRect = tester.getRect(add);
     expect(addRect.top, moreOrLessEquals(inputRect.top));
@@ -124,6 +130,37 @@ void main() {
     expect(setup.saved.last.terminal.confirmSingleLinePaste, isFalse);
     expect(setup.saved.last.terminal.fontSize, 13);
     expect(setup.saved.last.connection.autoReconnect, isTrue);
+  });
+
+  testWidgets('kursor: bawaan garis bawah berkedip; memilih Blok dan mematikan kedip tersimpan', (tester) async {
+    final setup = _Setup();
+    await setup.open(tester);
+    expect(
+      (_current(tester).terminal.cursorShape, _current(tester).terminal.cursorBlink),
+      (CursorShape.underline, true),
+    );
+    await _scrollTo(tester, find.text('Bentuk kursor'));
+    await tester.tap(find.text('Blok'));
+    await tester.pumpAndSettle();
+    expect(setup.saved.last.terminal.cursorShape, CursorShape.block);
+    await _scrollTo(tester, find.text('Kursor berkedip'));
+    await tester.tap(find.text('Kursor berkedip'));
+    await tester.pumpAndSettle();
+    expect((setup.saved.last.terminal.cursorShape, setup.saved.last.terminal.cursorBlink), (CursorShape.block, false));
+  });
+
+  testWidgets('saklar bell: getar dan goyang bawaan nyala, masing-masing disimpan terpisah', (tester) async {
+    final setup = _Setup();
+    await setup.open(tester);
+    await _scrollTo(tester, find.text('Getar saat bell'));
+    await tester.tap(find.text('Getar saat bell'));
+    await tester.pumpAndSettle();
+    expect((setup.saved.last.terminal.bellVibrate, setup.saved.last.terminal.bellShake), (false, true));
+    await _scrollTo(tester, find.text('Layar bergoyang saat bell'));
+    await tester.tap(find.text('Layar bergoyang saat bell'));
+    await tester.pumpAndSettle();
+    expect((setup.saved.last.terminal.bellVibrate, setup.saved.last.terminal.bellShake), (false, false));
+    expect(setup.saved.last.terminal.confirmSingleLinePaste, isTrue);
   });
 
   testWidgets(

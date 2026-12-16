@@ -215,6 +215,10 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
         final style = terminalStyleFor(settings.terminal);
         final handle = settings.terminal.handleStyle;
         final confirmPaste = settings.terminal.confirmSingleLinePaste;
+        final bellVibrate = settings.terminal.bellVibrate;
+        final bellShake = settings.terminal.bellShake;
+        final cursorShape = settings.terminal.cursorShape;
+        final cursorBlink = settings.terminal.cursorBlink;
         final keepAlive = settings.connection.keepAlive;
         // Snippet yang berlaku untuk host ini (semua host, atau khusus host ini).
         // Simpan/bagikan transkrip dan layar tetap menyala dari menu tekan-tahan terminal.
@@ -240,6 +244,10 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
               textStyle: style,
               handleStyle: handle,
               confirmSingleLinePaste: confirmPaste,
+              bellVibrate: bellVibrate,
+              bellShake: bellShake,
+              cursorShape: cursorShape,
+              cursorBlink: cursorBlink,
               quickKeys: settings.quickKeys,
               transcripts: transcripts,
               screenAwake: screenAwake,
@@ -274,6 +282,10 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
               textStyle: style,
               handleStyle: handle,
               confirmSingleLinePaste: confirmPaste,
+              bellVibrate: bellVibrate,
+              bellShake: bellShake,
+              cursorShape: cursorShape,
+              cursorBlink: cursorBlink,
               quickKeys: settings.quickKeys,
               transcripts: transcripts,
               screenAwake: screenAwake,
@@ -298,6 +310,10 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
               textStyle: style,
               handleStyle: handle,
               confirmSingleLinePaste: confirmPaste,
+              bellVibrate: bellVibrate,
+              bellShake: bellShake,
+              cursorShape: cursorShape,
+              cursorBlink: cursorBlink,
               quickKeys: settings.quickKeys,
               transcripts: transcripts,
               screenAwake: screenAwake,

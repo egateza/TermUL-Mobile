@@ -17,6 +17,7 @@ import '../../shared/widgets/termul_sheet.dart';
 import '../../shared/widgets/termul_stepper.dart';
 import '../../shared/widgets/termul_toast.dart';
 import '../terminal/selection_overlay.dart' show SelectionHandleShape;
+import '../terminal/terminal_cursor.dart' show CursorShapeSample;
 import '../terminal/terminal_palette.dart';
 import '../update/update_section.dart';
 import 'quick_keys_screen.dart';
@@ -337,6 +338,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
                               ],
                             ),
                           ),
+                          DecoratedBox(
+                            decoration: const BoxDecoration(
+                              border: Border(top: BorderSide(color: TermulPalette.line)),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(TermulSpacing.space6),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: TermulSpacing.space4,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          l.settingsCursorShape,
+                                          style: TermulText.body.copyWith(color: TermulPalette.ink),
+                                        ),
+                                      ),
+                                      CursorShapeSample(
+                                        shape: t.cursorShape,
+                                        textStyle: terminalStyleFor(t).toTextStyle(color: TermulPalette.terminalInk),
+                                      ),
+                                    ],
+                                  ),
+                                  TermulSegmented<CursorShape>(
+                                    label: l.settingsCursorShape,
+                                    value: t.cursorShape,
+                                    onChanged: (v) => _apply((c) => c.copyWith(cursorShape: v)),
+                                    options: [
+                                      SegmentOption(value: CursorShape.block, label: l.settingsCursorBlock),
+                                      SegmentOption(value: CursorShape.underline, label: l.settingsCursorUnderline),
+                                      SegmentOption(value: CursorShape.bar, label: l.settingsCursorBar),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                           _QuickKeysRow(count: quickKeys.row1.length + quickKeys.row2.length),
                         ],
                       ),
@@ -344,10 +383,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
                   ),
                   const SizedBox(height: TermulSpacing.space3),
                   SwitchRow(
+                    label: l.settingsCursorBlinkLabel,
+                    description: l.settingsCursorBlinkDesc,
+                    value: t.cursorBlink,
+                    onChanged: (on) => _apply((c) => c.copyWith(cursorBlink: on)),
+                  ),
+                  const SizedBox(height: TermulSpacing.space3),
+                  SwitchRow(
                     label: l.settingsConfirmPasteLabel,
                     description: l.settingsConfirmPasteDesc,
                     value: t.confirmSingleLinePaste,
                     onChanged: (on) => _apply((c) => c.copyWith(confirmSingleLinePaste: on)),
+                  ),
+                  const SizedBox(height: TermulSpacing.space3),
+                  SwitchRow(
+                    label: l.settingsBellVibrateLabel,
+                    description: l.settingsBellVibrateDesc,
+                    value: t.bellVibrate,
+                    onChanged: (on) => _apply((c) => c.copyWith(bellVibrate: on)),
+                  ),
+                  const SizedBox(height: TermulSpacing.space3),
+                  SwitchRow(
+                    label: l.settingsBellShakeLabel,
+                    description: l.settingsBellShakeDesc,
+                    value: t.bellShake,
+                    onChanged: (on) => _apply((c) => c.copyWith(bellShake: on)),
                   ),
                   const SizedBox(height: TermulSpacing.space5),
                   Padding(

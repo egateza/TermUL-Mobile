@@ -14,6 +14,10 @@ abstract interface class ShellChannel {
   /// Selesai saat saluran tertutup (shell keluar, atau sambungan putus).
   Future<void> get done;
 
+  /// Shell keluar sendiri (`exit`, `logout`, Ctrl+D): server mengirim `exit-status` atau `exit-signal` sebelum
+  /// menutup saluran. False bila saluran tertutup karena sambungan putus atau ditutup aplikasi.
+  bool get exited;
+
   void write(Uint8List data);
 
   void resize(int columns, int rows);
@@ -45,6 +49,9 @@ class SshShellChannel implements ShellChannel {
 
   @override
   Future<void> get done => _session.done;
+
+  @override
+  bool get exited => _session.exitCode != null || _session.exitSignal != null;
 
   @override
   void write(Uint8List data) => _session.write(data);

@@ -71,7 +71,12 @@ Future<TermRig> pumpTerminal(
   bool needsAuth = false,
   TerminalStyle? textStyle,
   bool confirmSingleLinePaste = true,
+  bool bellVibrate = true,
+  bool bellShake = true,
+  CursorShape cursorShape = CursorShape.underline,
+  bool cursorBlink = true,
   VoidCallback? onOpenSftp,
+  VoidCallback? onKeepInBackground,
   QuickKeySettings quickKeys = const QuickKeySettings(),
   TranscriptExporter? transcripts,
   ScreenAwake? screenAwake,
@@ -99,7 +104,12 @@ Future<TermRig> pumpTerminal(
               needsAuth: needsAuth,
               textStyle: textStyle,
               confirmSingleLinePaste: confirmSingleLinePaste,
+              bellVibrate: bellVibrate,
+              bellShake: bellShake,
+              cursorShape: cursorShape,
+              cursorBlink: cursorBlink,
               onOpenSftp: onOpenSftp,
+              onKeepInBackground: onKeepInBackground,
               quickKeys: quickKeys,
               transcripts: transcripts,
               screenAwake: screenAwake,
@@ -273,21 +283,24 @@ void main() {
     expect(find.bySemanticsLabel('Tombol Escape'), findsOneWidget);
   });
 
-  testWidgets('tombol cepat dua baris: tujuh kolom terlihat selebar sama, Home panah atas End di atas panah kiri bawah kanan', (tester) async {
-    await pumpTerminal(tester);
-    Rect rect(String label) => tester.getRect(find.bySemanticsLabel(label));
-    expect(rect('Panah atas').center.dx, moreOrLessEquals(rect('Panah bawah').center.dx));
-    expect(rect('Home').center.dx, moreOrLessEquals(rect('Panah kiri').center.dx));
-    expect(rect('End').center.dx, moreOrLessEquals(rect('Panah kanan').center.dx));
-    expect(rect('Panah atas').top, lessThan(rect('Panah bawah').top));
-    final esc = rect('Tombol Escape');
-    expect(esc.width, greaterThanOrEqualTo(44));
-    expect(rect('Tombol Tab').width, moreOrLessEquals(esc.width));
-    // Kolom ketujuh (PgUp) masih di dalam layar 390 dp; kolom kedelapan (Fn) di luar dan perlu digeser.
-    expect(esc.left, moreOrLessEquals(8));
-    expect(rect('Page Up').right, lessThanOrEqualTo(390));
-    expect(rect('Tombol F1 sampai F12').right, greaterThan(390));
-  });
+  testWidgets(
+    'tombol cepat dua baris: tujuh kolom terlihat selebar sama, Home panah atas End di atas panah kiri bawah kanan',
+    (tester) async {
+      await pumpTerminal(tester);
+      Rect rect(String label) => tester.getRect(find.bySemanticsLabel(label));
+      expect(rect('Panah atas').center.dx, moreOrLessEquals(rect('Panah bawah').center.dx));
+      expect(rect('Home').center.dx, moreOrLessEquals(rect('Panah kiri').center.dx));
+      expect(rect('End').center.dx, moreOrLessEquals(rect('Panah kanan').center.dx));
+      expect(rect('Panah atas').top, lessThan(rect('Panah bawah').top));
+      final esc = rect('Tombol Escape');
+      expect(esc.width, greaterThanOrEqualTo(44));
+      expect(rect('Tombol Tab').width, moreOrLessEquals(esc.width));
+      // Kolom ketujuh (PgUp) masih di dalam layar 390 dp; kolom kedelapan (Fn) di luar dan perlu digeser.
+      expect(esc.left, moreOrLessEquals(8));
+      expect(rect('Page Up').right, lessThanOrEqualTo(390));
+      expect(rect('Tombol F1 sampai F12').right, greaterThan(390));
+    },
+  );
 
   testWidgets('tanpa tombol Snippet di bilah (menunggu prototipe Snippet berikutnya)', (tester) async {
     await pumpTerminal(tester);

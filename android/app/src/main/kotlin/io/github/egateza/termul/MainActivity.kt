@@ -6,6 +6,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.media.AudioAttributes
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.result.contract.ActivityResultContracts
@@ -49,6 +54,36 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
 
+    private fun vibrateBell() {
+        val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            getSystemService(VibratorManager::class.java)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
+        if (vibrator == null || !vibrator.hasVibrator()) return
+        // Berjenis media (Android 13+): tanpa jenis, getar singkat digolongkan TOUCH dan diabaikan bila "getar sentuh"
+        // sistem mati; jenis notifikasi ditolak HyperOS (`cancelled_by_app_ops`, juga untuk notifikasi aplikasi lain).
+        // Keduanya terlihat di dumpsys vibrator_manager HP uji 2026-12-16. Media mengikuti intensitas getar media.
+        when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> vibrator.vibrate(
+                VibrationEffect.createOneShot(BELL_VIBRATE_MS, VibrationEffect.DEFAULT_AMPLITUDE),
+                VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA),
+            )
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O -> @Suppress("DEPRECATION") vibrator.vibrate(
+                VibrationEffect.createOneShot(BELL_VIBRATE_MS, VibrationEffect.DEFAULT_AMPLITUDE),
+                notificationAudio(),
+            )
+            else -> @Suppress("DEPRECATION") vibrator.vibrate(BELL_VIBRATE_MS, notificationAudio())
+        }
+    }
+
+    private fun notificationAudio(): AudioAttributes =
+        AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "io.github.egateza.termul/keepalive")
@@ -75,6 +110,16 @@ class MainActivity : FlutterFragmentActivity() {
                 } else {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 }
+                result.success(null)
+            }
+        // Bell terminal: getar lewat Vibrator, bukan getar sentuh (yang ikut mati bila "getar sentuh" sistem mati).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "io.github.egateza.termul/vibrate")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "bell") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                vibrateBell()
                 result.success(null)
             }
         val downloads = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "io.github.egateza.termul/downloads")
@@ -325,4 +370,9 @@ class MainActivity : FlutterFragmentActivity() {
 
     private fun notificationsEnabled(): Boolean =
         (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).areNotificationsEnabled()
+
+    private companion object {
+        /** Lama getar bell: cukup terasa, tidak mengganggu saat bell beruntun (dibatasi 150 ms di Dart). */
+        const val BELL_VIBRATE_MS = 50L
+    }
 }

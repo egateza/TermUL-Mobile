@@ -145,6 +145,58 @@ void main() {
       expect(AppSettings.fromJson(s.toJson()).terminal, s.terminal);
     });
 
+    test('bell: getar dan goyang bawaan nyala dan terpisah; nilai dibaca dan ditulis; tipe salah dianggap rusak', () {
+      const t = TerminalSettings();
+      expect((t.bellVibrate, t.bellShake), (true, true));
+      final lama = AppSettings.fromJson({'terminal': <String, Object?>{}}).terminal;
+      expect((lama.bellVibrate, lama.bellShake), (true, true));
+      final off = AppSettings.fromJson({
+        'terminal': {'bellVibrate': false},
+      }).terminal;
+      expect((off.bellVibrate, off.bellShake), (false, true));
+      expect(
+        () => AppSettings.fromJson({
+          'terminal': {'bellShake': 1},
+        }),
+        throwsFormatException,
+      );
+      const s = AppSettings(terminal: TerminalSettings(bellVibrate: false, bellShake: false));
+      final json = s.toJson()['terminal']! as Map;
+      expect((json['bellVibrate'], json['bellShake']), (false, false));
+      expect(AppSettings.fromJson(s.toJson()).terminal, s.terminal);
+      expect(s.terminal == const TerminalSettings(), isFalse);
+    });
+
+    test('kursor: bawaan garis bawah berkedip; nilai Java dibaca; nilai asing jadi bawaan; tipe salah rusak', () {
+      const t = TerminalSettings();
+      expect((t.cursorShape, t.cursorBlink), (CursorShape.underline, true));
+      final lama = AppSettings.fromJson({'terminal': <String, Object?>{}}).terminal;
+      expect((lama.cursorShape, lama.cursorBlink), (CursorShape.underline, true));
+      for (final (name, shape) in [
+        ('block', CursorShape.block),
+        ('underline', CursorShape.underline),
+        ('bar', CursorShape.bar),
+        ('beam', CursorShape.underline),
+      ]) {
+        expect(
+          AppSettings.fromJson({
+            'terminal': {'cursorShape': name},
+          }).terminal.cursorShape,
+          shape,
+        );
+      }
+      expect(
+        () => AppSettings.fromJson({
+          'terminal': {'cursorBlink': 'ya'},
+        }),
+        throwsFormatException,
+      );
+      const s = AppSettings(terminal: TerminalSettings(cursorShape: CursorShape.bar, cursorBlink: false));
+      final json = s.toJson()['terminal']! as Map;
+      expect((json['cursorShape'], json['cursorBlink']), ('bar', false));
+      expect(AppSettings.fromJson(s.toJson()).terminal, s.terminal);
+    });
+
     test('periksa update otomatis: bawaan nyala; nilai dibaca dan ditulis; bagian hilang memakai bawaan', () {
       expect(const AppSettings().update.autoCheck, isTrue);
       expect(AppSettings.fromJson({}).update.autoCheck, isTrue);

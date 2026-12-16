@@ -5,9 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:xterm/xterm.dart';
 
-import '../../core/models/app_settings.dart' show QuickKeySettings, SelectionHandleStyle;
+import '../../core/models/app_settings.dart' show CursorShape, QuickKeySettings, SelectionHandleStyle;
 import '../../core/models/host_profile.dart';
 import '../../core/models/snippet.dart';
+import '../../core/platform/bell_vibrator.dart';
 import '../../core/platform/screen_awake.dart';
 import '../../core/theme/termul_theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -27,6 +28,8 @@ import 'paste_popover.dart';
 import 'quick_key_bar.dart';
 import 'selection_bar.dart';
 import 'selection_overlay.dart';
+import 'terminal_bell.dart';
+import 'terminal_cursor.dart';
 import 'terminal_hold_menu.dart';
 import 'terminal_palette.dart';
 import 'terminal_session.dart';
@@ -60,6 +63,11 @@ class TerminalScreen extends StatefulWidget {
     this.textStyle,
     this.handleStyle = SelectionHandleStyle.drop,
     this.confirmSingleLinePaste = true,
+    this.bellVibrate = true,
+    this.bellShake = true,
+    this.bellVibrator = const MethodChannelBellVibrator(),
+    this.cursorShape = CursorShape.underline,
+    this.cursorBlink = true,
     this.quickKeys = const QuickKeySettings(),
     this.onKeepInBackground,
     this.keepAliveEnabled = true,
@@ -99,6 +107,21 @@ class TerminalScreen extends StatefulWidget {
   /// banyak baris, atau berisiko selalu lewat dialog konfirmasi.
   final bool confirmSingleLinePaste;
 
+  /// HP bergetar saat server mengirim bell (pengaturan Terminal).
+  final bool bellVibrate;
+
+  /// Layar bergoyang saat server mengirim bell (pengaturan Terminal); diabaikan bila animasi dikurangi di sistem.
+  final bool bellShake;
+
+  /// Motor getar untuk bell; diganti di tes.
+  final BellVibrator bellVibrator;
+
+  /// Bentuk kursor (pengaturan Terminal).
+  final CursorShape cursorShape;
+
+  /// Kursor berkedip (pengaturan Terminal); tidak berkedip bila animasi dikurangi di sistem.
+  final bool cursorBlink;
+
   /// Susunan dua baris tombol cepat dari Pengaturan > Tombol cepat.
   final QuickKeySettings quickKeys;
 
@@ -136,6 +159,9 @@ class TerminalScreen extends StatefulWidget {
 
   static const compactBelowDp = 480.0;
 
+  /// Jarak kiri-kanan isi terminal (`TerminalView.padding`); kursor sendiri ikut menggeser posisinya.
+  static const terminalPadding = EdgeInsets.symmetric(horizontal: TermulSpacing.space2);
+
   @override
   State<TerminalScreen> createState() => _TerminalScreenState();
 }
@@ -146,6 +172,9 @@ class _TerminalScreenState extends State<TerminalScreen> {
   final _scrollController = ScrollController();
   final _viewKey = GlobalKey<TerminalViewState>();
   final _focus = FocusNode();
+  final _bellShake = GlobalKey<BellShakeState>();
+  final _bellLimit = BellLimiter();
+  final _bellClock = Stopwatch()..start();
 
   /// Panel snippet terbuka: keyboard sistem disembunyikan dan panel 240 dp tampil di bawah bilah tombol cepat.
   bool _snippetsOpen = false;
@@ -168,6 +197,8 @@ class _TerminalScreenState extends State<TerminalScreen> {
   void initState() {
     super.initState();
     _session.onInput = _clearSelectionOnInput;
+    _session.onBell = _onBell;
+    _session.onExit = _onExit;
     _session.terminal.addListener(_closeMenuIfCursorMoved);
     _scrollController.addListener(_onTerminalScroll);
     _controller.addListener(_dropSelectionWhileMenuOpen);
@@ -187,10 +218,37 @@ class _TerminalScreenState extends State<TerminalScreen> {
     _longPressTimer?.cancel();
     if (_keepOn) widget.screenAwake?.release(this);
     if (_session.onInput == _clearSelectionOnInput) _session.onInput = null;
+    if (_session.onBell == _onBell) _session.onBell = null;
+    if (_session.onExit == _onExit) _session.onExit = null;
     _controller.dispose();
     _focus.dispose();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  /// Layar ini benar-benar terlihat: aplikasi tidak di latar belakang dan layar ini tidak tertutup layar lain (mis.
+  /// SFTP di atasnya). Sheet di atas terminal tidak menghalangi karena terminal masih terlihat.
+  bool get _seen {
+    if (!mounted) return false;
+    final life = WidgetsBinding.instance.lifecycleState;
+    if (life == AppLifecycleState.hidden || life == AppLifecycleState.paused || life == AppLifecycleState.detached) {
+      return false;
+    }
+    return TickerMode.valuesOf(context).enabled;
+  }
+
+  /// Bell dari server: getar dan/atau goyang, paling sering sekali per jeda [BellLimiter], hanya bila [_seen].
+  void _onBell() {
+    if (!(widget.bellVibrate || widget.bellShake) || !_seen) return;
+    if (!_bellLimit.allow(_bellClock.elapsed)) return;
+    if (widget.bellVibrate) widget.bellVibrator.vibrate();
+    if (widget.bellShake && !MediaQuery.disableAnimationsOf(context)) _bellShake.currentState?.shake();
+  }
+
+  /// Shell keluar sendiri (`exit`, `logout`, Ctrl+D): getar sekali tanpa goyang, mengikuti saklar "Getar saat bell".
+  /// Sambungan putus tidak bergetar (sudah ada banner sambung ulang). Tombol kembali: [_confirmLeave].
+  void _onExit() {
+    if (widget.bellVibrate && _seen) widget.bellVibrator.vibrate();
   }
 
   /// Mengetik (atau menekan Enter, tombol cepat, tempel) mengakhiri seleksi.
@@ -608,7 +666,10 @@ class _TerminalScreenState extends State<TerminalScreen> {
     );
   }
 
+  /// Kembali saat sesi hidup: getar sekali (saklar "Getar saat bell") saat dialog keluar muncul, apa pun pilihan
+  /// berikutnya (keputusan pemilik 2026-12-16; bukan saat Putuskan).
   Future<void> _confirmLeave() async {
+    if (widget.bellVibrate) widget.bellVibrator.vibrate();
     final l = AppLocalizations.of(context);
     final navigator = Navigator.of(context);
     final keep = widget.onKeepInBackground;
@@ -745,169 +806,193 @@ class _TerminalScreenState extends State<TerminalScreen> {
               backgroundColor: TermulPalette.ground,
               // Popover digambar di atas seluruh isi layar (bukan hanya area terminal): di landscape dengan keyboard
               // terbuka area terminal hanya sekitar 65 dp, lebih rendah daripada popover.
-              body: Stack(
-                key: _bodyKey,
-                fit: StackFit.expand,
-                children: [
-                  Column(
-                    children: [
-                      if (compact)
-                        _CompactBar(
-                          profile: widget.profile,
-                          status: status,
-                          word: word,
-                          showBack: !keyboardOpen,
-                          onBack: Navigator.of(context).maybePop,
-                        )
-                      else
-                        _Header(
-                          profile: widget.profile,
-                          status: status,
-                          word: word,
-                          onBack: Navigator.of(context).maybePop,
-                          onOpenSftp: widget.onOpenSftp,
-                          keepOn: _keepOn,
-                        ),
-                      if (widget.sessionGroupTabs != null) widget.sessionGroupTabs!,
-                      if (widget.link != TerminalLink.up)
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            TermulSpacing.space5,
-                            0,
-                            TermulSpacing.space5,
-                            compact && keyboardOpen ? TermulSpacing.space1 : TermulSpacing.space3,
+              body: BellShake(
+                key: _bellShake,
+                child: Stack(
+                  key: _bodyKey,
+                  fit: StackFit.expand,
+                  children: [
+                    Column(
+                      children: [
+                        if (compact)
+                          _CompactBar(
+                            profile: widget.profile,
+                            status: status,
+                            word: word,
+                            showBack: !keyboardOpen,
+                            onBack: Navigator.of(context).maybePop,
+                          )
+                        else
+                          _Header(
+                            profile: widget.profile,
+                            status: status,
+                            word: word,
+                            onBack: Navigator.of(context).maybePop,
+                            onOpenSftp: widget.onOpenSftp,
+                            keepOn: _keepOn,
                           ),
-                          child: _linkBanner(l, compact: compact, showBody: !(compact && keyboardOpen)),
-                        ),
-                      Expanded(
-                        // TerminalView mengurangi MediaQuery.padding dari tinggi barisnya; buang padding atas dan bawah
-                        // supaya tidak terpotong dua kali (spike K5). Sisi kiri-kanan tetap dijaga (lekukan layar).
-                        child: SafeArea(
-                          top: false,
-                          bottom: false,
-                          child: MediaQuery.removePadding(
-                            context: context,
-                            removeTop: true,
-                            removeBottom: true,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                // Tekan-tahan dibaca dari pointer mentah: tidak ikut arena gestur, jadi ketuk, gulir, dan seleksi
-                                // xterm tidak terganggu (`TerminalView.onTapUp` juga tidak pernah dipanggil di xterm 4.0.0).
-                                // ClipRect: saat area menyusut (keyboard di landscape) xterm menggambar barisnya sampai melewati
-                                // batas atas, menimpa label profil di bar atas.
-                                ClipRect(
-                                  child: Listener(
-                                    behavior: HitTestBehavior.translucent,
-                                    onPointerDown: _onPointerDown,
-                                    onPointerMove: _onPointerMove,
-                                    onPointerCancel: _onPointerEnd,
-                                    onPointerUp: _onPointerEnd,
-                                    child: TerminalView(
-                                      _session.terminal,
-                                      key: _viewKey,
-                                      controller: _controller,
-                                      scrollController: _scrollController,
-                                      theme: termulTerminalTheme,
-                                      textStyle: widget.textStyle ?? termulTerminalStyle,
-                                      padding: const EdgeInsets.symmetric(horizontal: TermulSpacing.space2),
-                                      autofocus: true,
-                                      focusNode: _focus,
-                                      backgroundOpacity: 1,
-                                    ),
-                                  ),
-                                ),
-                                SelectionHandles(
-                                  terminal: _session.terminal,
-                                  controller: _controller,
-                                  scrollController: _scrollController,
-                                  viewKey: _viewKey,
-                                  style: widget.handleStyle,
-                                  onDragEnd: _advanceGuide,
-                                ),
-                                if (_showScrollToBottom)
-                                  Positioned(
-                                    right: TermulSpacing.space3,
-                                    bottom: TermulSpacing.space3,
-                                    child: Pressable(
-                                      onPressed: _scrollToBottom,
-                                      semanticLabel: l.terminalScrollToBottom,
-                                      minHeight: 44,
-                                      radius: 22,
-                                      builder: (context, pressed) => Container(
-                                        constraints: const BoxConstraints(minHeight: 44),
-                                        padding: const EdgeInsets.symmetric(horizontal: TermulSpacing.space5),
-                                        decoration: BoxDecoration(
-                                          color: pressed ? TermulPalette.accent : TermulPalette.surfaceRaised,
-                                          border: Border.all(color: TermulPalette.accent),
-                                          borderRadius: BorderRadius.circular(22),
-                                        ),
-                                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                          TermulIcon(TermulIconName.arrowDown, size: 18,
-                                            color: pressed ? TermulPalette.onAccent : TermulPalette.accent),
-                                          const SizedBox(width: TermulSpacing.space2),
-                                          Text(l.terminalScrollToBottom, style: TermulText.label.copyWith(
-                                            color: pressed ? TermulPalette.onAccent : TermulPalette.accent,
-                                            fontWeight: FontWeight.w500,
-                                          )),
-                                        ]),
+                        if (widget.sessionGroupTabs != null) widget.sessionGroupTabs!,
+                        if (widget.link != TerminalLink.up)
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              TermulSpacing.space5,
+                              0,
+                              TermulSpacing.space5,
+                              compact && keyboardOpen ? TermulSpacing.space1 : TermulSpacing.space3,
+                            ),
+                            child: _linkBanner(l, compact: compact, showBody: !(compact && keyboardOpen)),
+                          ),
+                        Expanded(
+                          // TerminalView mengurangi MediaQuery.padding dari tinggi barisnya; buang padding atas dan bawah
+                          // supaya tidak terpotong dua kali (spike K5). Sisi kiri-kanan tetap dijaga (lekukan layar).
+                          child: SafeArea(
+                            top: false,
+                            bottom: false,
+                            child: MediaQuery.removePadding(
+                              context: context,
+                              removeTop: true,
+                              removeBottom: true,
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  // Tekan-tahan dibaca dari pointer mentah: tidak ikut arena gestur, jadi ketuk, gulir, dan seleksi
+                                  // xterm tidak terganggu (`TerminalView.onTapUp` juga tidak pernah dipanggil di xterm 4.0.0).
+                                  // ClipRect: saat area menyusut (keyboard di landscape) xterm menggambar barisnya sampai melewati
+                                  // batas atas, menimpa label profil di bar atas.
+                                  ClipRect(
+                                    child: Listener(
+                                      behavior: HitTestBehavior.translucent,
+                                      onPointerDown: _onPointerDown,
+                                      onPointerMove: _onPointerMove,
+                                      onPointerCancel: _onPointerEnd,
+                                      onPointerUp: _onPointerEnd,
+                                      child: TerminalView(
+                                        _session.terminal,
+                                        key: _viewKey,
+                                        controller: _controller,
+                                        scrollController: _scrollController,
+                                        theme: termulTerminalViewTheme,
+                                        textStyle: widget.textStyle ?? termulTerminalStyle,
+                                        padding: TerminalScreen.terminalPadding,
+                                        autofocus: true,
+                                        focusNode: _focus,
+                                        backgroundOpacity: 1,
                                       ),
                                     ),
                                   ),
-                              ],
+                                  ClipRect(
+                                    child: TerminalCursorOverlay(
+                                      terminal: _session.terminal,
+                                      viewKey: _viewKey,
+                                      scrollController: _scrollController,
+                                      focusNode: _focus,
+                                      textStyle: widget.textStyle ?? termulTerminalStyle,
+                                      padding: TerminalScreen.terminalPadding,
+                                      shape: widget.cursorShape,
+                                      blink: widget.cursorBlink,
+                                    ),
+                                  ),
+                                  SelectionHandles(
+                                    terminal: _session.terminal,
+                                    controller: _controller,
+                                    scrollController: _scrollController,
+                                    viewKey: _viewKey,
+                                    style: widget.handleStyle,
+                                    onDragEnd: _advanceGuide,
+                                  ),
+                                  if (_showScrollToBottom)
+                                    Positioned(
+                                      right: TermulSpacing.space3,
+                                      bottom: TermulSpacing.space3,
+                                      child: Pressable(
+                                        onPressed: _scrollToBottom,
+                                        semanticLabel: l.terminalScrollToBottom,
+                                        minHeight: 44,
+                                        radius: 22,
+                                        builder: (context, pressed) => Container(
+                                          constraints: const BoxConstraints(minHeight: 44),
+                                          padding: const EdgeInsets.symmetric(horizontal: TermulSpacing.space5),
+                                          decoration: BoxDecoration(
+                                            color: pressed ? TermulPalette.accent : TermulPalette.surfaceRaised,
+                                            border: Border.all(color: TermulPalette.accent),
+                                            borderRadius: BorderRadius.circular(22),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              TermulIcon(
+                                                TermulIconName.arrowDown,
+                                                size: 18,
+                                                color: pressed ? TermulPalette.onAccent : TermulPalette.accent,
+                                              ),
+                                              const SizedBox(width: TermulSpacing.space2),
+                                              Text(
+                                                l.terminalScrollToBottom,
+                                                style: TermulText.label.copyWith(
+                                                  color: pressed ? TermulPalette.onAccent : TermulPalette.accent,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      SafeArea(
-                        top: false,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ListenableBuilder(
-                              listenable: _controller,
-                              builder: (context, _) {
-                                final range = _controller.selection?.normalized;
-                                if (range == null || range.isCollapsed) {
-                                  return QuickKeyBar(
-                                    session: _session,
-                                    layout: widget.quickKeys,
+                        SafeArea(
+                          top: false,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ListenableBuilder(
+                                listenable: _controller,
+                                builder: (context, _) {
+                                  final range = _controller.selection?.normalized;
+                                  if (range == null || range.isCollapsed) {
+                                    return QuickKeyBar(
+                                      session: _session,
+                                      layout: widget.quickKeys,
+                                      compact: compact,
+                                      onPaste: widget.link == TerminalLink.up ? _paste : null,
+                                    );
+                                  }
+                                  return SelectionBar(
+                                    count: _session.terminal.buffer.getText(range).length,
                                     compact: compact,
-                                    onPaste: widget.link == TerminalLink.up ? _paste : null,
+                                    onCopy: _copySelection,
+                                    onSelectAll: _selectAll,
+                                    onCancel: _controller.clearSelection,
+                                    guide: _guide,
                                   );
-                                }
-                                return SelectionBar(
-                                  count: _session.terminal.buffer.getText(range).length,
-                                  compact: compact,
-                                  onCopy: _copySelection,
-                                  onSelectAll: _selectAll,
-                                  onCancel: _controller.clearSelection,
-                                  guide: _guide,
-                                );
-                              },
-                            ),
-                            // Tombol Snippet di bilah tombol cepat dihapus (keputusan pemilik 2026-10-27); panel menunggu
-                            // titik masuk dari prototipe Snippet berikutnya, jadi untuk sementara tidak pernah terbuka.
-                            if (_snippetsOpen && widget.link == TerminalLink.up && widget.snippets != null)
-                              SnippetPanel(
-                                snippets: widget.snippets!,
-                                onPick: _pickSnippet,
-                                onDetail: (s) {
-                                  _closeSnippets(refocus: false);
-                                  widget.onSnippetDetail?.call(s);
-                                },
-                                onManage: () {
-                                  _closeSnippets(refocus: false);
-                                  widget.onManageSnippets?.call();
                                 },
                               ),
-                          ],
+                              // Tombol Snippet di bilah tombol cepat dihapus (keputusan pemilik 2026-10-27); panel menunggu
+                              // titik masuk dari prototipe Snippet berikutnya, jadi untuk sementara tidak pernah terbuka.
+                              if (_snippetsOpen && widget.link == TerminalLink.up && widget.snippets != null)
+                                SnippetPanel(
+                                  snippets: widget.snippets!,
+                                  onPick: _pickSnippet,
+                                  onDetail: (s) {
+                                    _closeSnippets(refocus: false);
+                                    widget.onSnippetDetail?.call(s);
+                                  },
+                                  onManage: () {
+                                    _closeSnippets(refocus: false);
+                                    widget.onManageSnippets?.call();
+                                  },
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  if (_pasteMenu != null) _pasteMenuOverlay(context),
-                ],
+                      ],
+                    ),
+                    if (_pasteMenu != null) _pasteMenuOverlay(context),
+                  ],
+                ),
               ),
             ),
           ),

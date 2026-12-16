@@ -17,6 +17,7 @@ import '../../shared/widgets/termul_icon_button.dart';
 import '../../shared/widgets/termul_sheet.dart';
 import '../../shared/widgets/termul_text_field.dart';
 import '../../shared/widgets/termul_toast.dart';
+import '../../shared/widgets/termul_wordmark.dart';
 import '../sftp/sftp_screen.dart' show openSftpOwn;
 import 'host_form_screen.dart';
 import 'host_list_model.dart';
@@ -265,22 +266,7 @@ class _HostListScreenState extends ConsumerState<HostListScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Semantics(
-                        label: 'termul',
-                        excludeSemantics: true,
-                        child: Text.rich(
-                          TextSpan(
-                            style: TermulText.wordmark.copyWith(color: TermulPalette.ink),
-                            children: const [
-                              TextSpan(text: 'termul'),
-                              TextSpan(
-                                text: '_',
-                                style: TextStyle(color: TermulPalette.accent),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                      child: TermulWordmark(),
                     ),
                     // Prototipe `Main`: chip streak lalu chip vault, berjarak 8.
                     const StreakChip(),

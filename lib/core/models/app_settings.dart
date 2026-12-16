@@ -18,6 +18,22 @@ enum SelectionHandleStyle {
       values.firstWhere((s) => s.name == name, orElse: () => SelectionHandleStyle.drop);
 }
 
+/// Bentuk kursor terminal, sama dengan TermUL desktop Java (nilai JSON `block`, `underline`, `bar`). Bawaan garis
+/// bawah (keputusan pemilik 2026-12-16; Java bawaan blok).
+enum CursorShape {
+  /// Kotak penuh selebar dan setinggi sel.
+  block,
+
+  /// Garis tepat di bawah ekor huruf (bawaan).
+  underline,
+
+  /// Garis tegak setinggi huruf di sisi kiri sel.
+  bar;
+
+  static CursorShape parse(String? name) =>
+      values.firstWhere((s) => s.name == name, orElse: () => CursorShape.underline);
+}
+
 /// Pengaturan tampilan terminal. Nilai di luar batas dijepit ke batas terdekat (bukan dianggap rusak); tipe yang
 /// salah (bukan angka) membuat berkas dianggap rusak.
 class TerminalSettings {
@@ -26,6 +42,10 @@ class TerminalSettings {
     this.lineHeight = defaultLineHeight,
     this.handleStyle = SelectionHandleStyle.drop,
     this.confirmSingleLinePaste = true,
+    this.bellVibrate = true,
+    this.bellShake = true,
+    this.cursorShape = CursorShape.underline,
+    this.cursorBlink = true,
   });
 
   static const defaultFontSize = 13.0;
@@ -49,16 +69,37 @@ class TerminalSettings {
   /// Teks panjang, banyak baris, atau berisiko selalu lewat dialog konfirmasi, apa pun nilainya.
   final bool confirmSingleLinePaste;
 
+  /// HP bergetar sebentar saat server mengirim bell (BEL), misalnya Tab tanpa hasil di shell.
+  final bool bellVibrate;
+
+  /// Layar terminal bergoyang sebentar saat server mengirim bell (padanan window bergetar di desktop). Tidak
+  /// bergoyang bila animasi dikurangi di sistem, apa pun nilainya.
+  final bool bellShake;
+
+  /// Bentuk kursor tempat mengetik.
+  final CursorShape cursorShape;
+
+  /// Kursor berkedip. Tidak berkedip bila animasi dikurangi di sistem, apa pun nilainya.
+  final bool cursorBlink;
+
   TerminalSettings copyWith({
     double? fontSize,
     double? lineHeight,
     SelectionHandleStyle? handleStyle,
     bool? confirmSingleLinePaste,
+    bool? bellVibrate,
+    bool? bellShake,
+    CursorShape? cursorShape,
+    bool? cursorBlink,
   }) => TerminalSettings(
     fontSize: fontSize ?? this.fontSize,
     lineHeight: lineHeight ?? this.lineHeight,
     handleStyle: handleStyle ?? this.handleStyle,
     confirmSingleLinePaste: confirmSingleLinePaste ?? this.confirmSingleLinePaste,
+    bellVibrate: bellVibrate ?? this.bellVibrate,
+    bellShake: bellShake ?? this.bellShake,
+    cursorShape: cursorShape ?? this.cursorShape,
+    cursorBlink: cursorBlink ?? this.cursorBlink,
   );
 
   factory TerminalSettings.fromJson(Map<String, Object?> json) => TerminalSettings(
@@ -66,6 +107,10 @@ class TerminalSettings {
     lineHeight: _clamp(optNum(json, 'lineHeight'), defaultLineHeight, minLineHeight, maxLineHeight),
     handleStyle: SelectionHandleStyle.parse(optString(json, 'handleStyle')),
     confirmSingleLinePaste: optBool(json, 'confirmSingleLinePaste') ?? true,
+    bellVibrate: optBool(json, 'bellVibrate') ?? true,
+    bellShake: optBool(json, 'bellShake') ?? true,
+    cursorShape: CursorShape.parse(optString(json, 'cursorShape')),
+    cursorBlink: optBool(json, 'cursorBlink') ?? true,
   );
 
   static double _clamp(double? v, double fallback, double min, double max) {
@@ -78,6 +123,10 @@ class TerminalSettings {
     'lineHeight': lineHeight,
     'handleStyle': handleStyle.name,
     'confirmSingleLinePaste': confirmSingleLinePaste,
+    'bellVibrate': bellVibrate,
+    'bellShake': bellShake,
+    'cursorShape': cursorShape.name,
+    'cursorBlink': cursorBlink,
   };
 
   @override
@@ -86,10 +135,23 @@ class TerminalSettings {
       other.fontSize == fontSize &&
       other.lineHeight == lineHeight &&
       other.handleStyle == handleStyle &&
-      other.confirmSingleLinePaste == confirmSingleLinePaste;
+      other.confirmSingleLinePaste == confirmSingleLinePaste &&
+      other.bellVibrate == bellVibrate &&
+      other.bellShake == bellShake &&
+      other.cursorShape == cursorShape &&
+      other.cursorBlink == cursorBlink;
 
   @override
-  int get hashCode => Object.hash(fontSize, lineHeight, handleStyle, confirmSingleLinePaste);
+  int get hashCode => Object.hash(
+    fontSize,
+    lineHeight,
+    handleStyle,
+    confirmSingleLinePaste,
+    bellVibrate,
+    bellShake,
+    cursorShape,
+    cursorBlink,
+  );
 }
 
 /// Pengaturan koneksi. [keepAlive]: foreground service yang menjaga proses tidak dibekukan Android selama ada sesi

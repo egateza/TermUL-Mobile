@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show HardwareKeyboard;
 import 'package:xterm/xterm.dart';
 
+import '../../core/ssh/connection_log.dart';
 import 'key_codes.dart';
 import 'shell_channel.dart';
 
@@ -30,6 +31,7 @@ class TerminalSession extends ChangeNotifier {
     : terminal = Terminal(maxLines: maxLines) {
     terminal.onOutput = _onOutput;
     terminal.onResize = (width, height, pixelWidth, pixelHeight) => _scheduleResize();
+    terminal.onBell = () => onBell?.call();
   }
 
   ShellOpener _open;
@@ -106,7 +108,9 @@ class TerminalSession extends ChangeNotifier {
 
   void _ended(ShellChannel channel) {
     if (_disposed || !identical(channel, _channel)) return;
+    connLog('shell selesai: keluar sendiri=${channel.exited}, onExit=${onExit != null}');
     _setState(TerminalSessionState.ended);
+    if (channel.exited) onExit?.call();
   }
 
   void _setState(TerminalSessionState s) {
@@ -119,6 +123,15 @@ class TerminalSession extends ChangeNotifier {
   /// seleksi begitu pengguna mengetik, seperti terminal pada umumnya. Termasuk jawaban otomatis terminal atas
   /// pertanyaan program (mis. atribut perangkat), yang jarang terjadi.
   VoidCallback? onInput;
+
+  /// Dipanggil setiap server mengirim bell (BEL). Layar terminal yang sedang tampil memasangnya untuk getar dan
+  /// goyang; sesi yang tidak tampil tidak bereaksi. Bisa datang ribuan kali per detik (`yes $'\a'`), jadi
+  /// pemasangnya harus membatasi sendiri.
+  VoidCallback? onBell;
+
+  /// Dipanggil sekali saat shell keluar sendiri (`exit`, `logout`, Ctrl+D), bukan saat sambungan putus. Layar
+  /// terminal yang sedang tampil memasangnya untuk getar.
+  VoidCallback? onExit;
 
   void _onOutput(String data) {
     onInput?.call();
@@ -197,6 +210,9 @@ class TerminalSession extends ChangeNotifier {
     unawaited(_stderr?.cancel());
     terminal.onOutput = null;
     terminal.onResize = null;
+    terminal.onBell = null;
+    onBell = null;
+    onExit = null;
     _channel?.close();
     _channel = null;
     super.dispose();

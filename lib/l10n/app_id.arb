@@ -1607,6 +1607,22 @@
   "@settingsConfirmPasteDesc": {
     "description": "Keterangan saklar konfirmasi tempel satu baris."
   },
+  "settingsBellVibrateLabel": "Getar saat bell",
+  "@settingsBellVibrateLabel": {
+    "description": "Label saklar getar saat server mengirim bell (BEL)."
+  },
+  "settingsBellVibrateDesc": "HP bergetar sebentar saat server mengirim bell (misalnya Tab tanpa hasil di shell), saat shell keluar (exit, Ctrl+D), dan saat menekan kembali di sesi aktif.",
+  "@settingsBellVibrateDesc": {
+    "description": "Keterangan saklar getar saat bell."
+  },
+  "settingsBellShakeLabel": "Layar bergoyang saat bell",
+  "@settingsBellShakeLabel": {
+    "description": "Label saklar layar terminal bergoyang saat server mengirim bell (BEL)."
+  },
+  "settingsBellShakeDesc": "Layar terminal bergoyang sebentar. Tidak bergoyang bila animasi dikurangi di pengaturan HP.",
+  "@settingsBellShakeDesc": {
+    "description": "Keterangan saklar layar bergoyang saat bell."
+  },
   "settingsKeepAliveLabel": "Pertahankan koneksi di latar belakang",
   "@settingsKeepAliveLabel": {
     "description": "Label saklar foreground service."
@@ -1802,6 +1818,30 @@
   "settingsHandleDot": "Bulatan",
   "@settingsHandleDot": {
     "description": "Bentuk gagang: bulatan polos."
+  },
+  "settingsCursorShape": "Bentuk kursor",
+  "@settingsCursorShape": {
+    "description": "Label pilihan bentuk kursor terminal."
+  },
+  "settingsCursorBlock": "Blok",
+  "@settingsCursorBlock": {
+    "description": "Bentuk kursor: kotak penuh."
+  },
+  "settingsCursorUnderline": "Garis bawah",
+  "@settingsCursorUnderline": {
+    "description": "Bentuk kursor: garis di bawah huruf."
+  },
+  "settingsCursorBar": "Garis tegak",
+  "@settingsCursorBar": {
+    "description": "Bentuk kursor: garis tegak di kiri huruf."
+  },
+  "settingsCursorBlinkLabel": "Kursor berkedip",
+  "@settingsCursorBlinkLabel": {
+    "description": "Label saklar kursor terminal berkedip."
+  },
+  "settingsCursorBlinkDesc": "Tidak berkedip bila animasi dikurangi di pengaturan HP.",
+  "@settingsCursorBlinkDesc": {
+    "description": "Keterangan saklar kursor berkedip."
   },
   "terminalLeaveChoiceBody": "Tetap terhubung membiarkan sesi berjalan di latar belakang; buka lagi dari tab Sesi. Putuskan menutup shell di server dan menghentikan program yang sedang berjalan.",
   "@terminalLeaveChoiceBody": {

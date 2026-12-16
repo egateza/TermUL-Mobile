@@ -15,6 +15,8 @@ class FakeShell implements ShellChannel {
   final written = <int>[];
   final resizes = <(int, int)>[];
   bool closed = false;
+  @override
+  bool exited = false;
 
   @override
   Stream<Uint8List> get stdout => out.stream;
@@ -35,6 +37,17 @@ class FakeShell implements ShellChannel {
   String get sent => utf8.decode(written);
   void clear() => written.clear();
   void emit(List<int> bytes) => out.add(Uint8List.fromList(bytes));
+
+  /// Shell keluar sendiri: server mengirim `exit-status` lalu menutup saluran.
+  void exitShell() {
+    exited = true;
+    if (!doneC.isCompleted) doneC.complete();
+  }
+
+  /// Sambungan putus: saluran tertutup tanpa `exit-status`.
+  void drop() {
+    if (!doneC.isCompleted) doneC.complete();
+  }
 }
 
 Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 30));
@@ -117,6 +130,40 @@ void main() {
       final text = screenText(session.terminal);
       expect(text, contains('halo'));
       expect(text, contains('galat'));
+    });
+
+    test('bell (BEL) dari server diteruskan ke onBell; tanpa pemasang tidak melempar; dilepas saat dispose', () async {
+      await session.start();
+      shell.emit([0x07]);
+      await settle();
+      var bells = 0;
+      session.onBell = () => bells++;
+      shell.emit(utf8.encode('a\x07b\x07'));
+      await settle();
+      expect(bells, 2);
+      session.dispose();
+      expect(session.onBell, isNull);
+      expect(session.terminal.onBell, isNull);
+    });
+
+    test('shell keluar sendiri memanggil onExit sekali; sambungan putus tidak', () async {
+      var exits = 0;
+      session.onExit = () => exits++;
+      await session.start();
+      shell.exitShell();
+      await settle();
+      expect(session.state, TerminalSessionState.ended);
+      expect(exits, 1);
+    });
+
+    test('saluran tertutup tanpa exit-status (sambungan putus): sesi berakhir tanpa onExit', () async {
+      var exits = 0;
+      session.onExit = () => exits++;
+      await session.start();
+      shell.drop();
+      await settle();
+      expect(session.state, TerminalSessionState.ended);
+      expect(exits, 0);
     });
 
     test('karakter UTF-8 multibyte yang terpotong antar paket tetap utuh', () async {

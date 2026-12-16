@@ -1119,6 +1119,20 @@ class AppLocalizationsId extends AppLocalizations {
       'Teks pendek tampil di popover sebelum ditempel. Teks panjang, banyak baris, atau berisiko selalu ditanya.';
 
   @override
+  String get settingsBellVibrateLabel => 'Getar saat bell';
+
+  @override
+  String get settingsBellVibrateDesc =>
+      'HP bergetar sebentar saat server mengirim bell (misalnya Tab tanpa hasil di shell), saat shell keluar (exit, Ctrl+D), dan saat menekan kembali di sesi aktif.';
+
+  @override
+  String get settingsBellShakeLabel => 'Layar bergoyang saat bell';
+
+  @override
+  String get settingsBellShakeDesc =>
+      'Layar terminal bergoyang sebentar. Tidak bergoyang bila animasi dikurangi di pengaturan HP.';
+
+  @override
   String get settingsKeepAliveLabel => 'Pertahankan koneksi di latar belakang';
 
   @override
@@ -1254,6 +1268,24 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsHandleDot => 'Bulatan';
+
+  @override
+  String get settingsCursorShape => 'Bentuk kursor';
+
+  @override
+  String get settingsCursorBlock => 'Blok';
+
+  @override
+  String get settingsCursorUnderline => 'Garis bawah';
+
+  @override
+  String get settingsCursorBar => 'Garis tegak';
+
+  @override
+  String get settingsCursorBlinkLabel => 'Kursor berkedip';
+
+  @override
+  String get settingsCursorBlinkDesc => 'Tidak berkedip bila animasi dikurangi di pengaturan HP.';
 
   @override
   String get terminalLeaveChoiceBody =>

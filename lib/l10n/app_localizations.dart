@@ -2065,6 +2065,30 @@ abstract class AppLocalizations {
   /// **'Teks pendek tampil di popover sebelum ditempel. Teks panjang, banyak baris, atau berisiko selalu ditanya.'**
   String get settingsConfirmPasteDesc;
 
+  /// Label saklar getar saat server mengirim bell (BEL).
+  ///
+  /// In id, this message translates to:
+  /// **'Getar saat bell'**
+  String get settingsBellVibrateLabel;
+
+  /// Keterangan saklar getar saat bell.
+  ///
+  /// In id, this message translates to:
+  /// **'HP bergetar sebentar saat server mengirim bell (misalnya Tab tanpa hasil di shell), saat shell keluar (exit, Ctrl+D), dan saat menekan kembali di sesi aktif.'**
+  String get settingsBellVibrateDesc;
+
+  /// Label saklar layar terminal bergoyang saat server mengirim bell (BEL).
+  ///
+  /// In id, this message translates to:
+  /// **'Layar bergoyang saat bell'**
+  String get settingsBellShakeLabel;
+
+  /// Keterangan saklar layar bergoyang saat bell.
+  ///
+  /// In id, this message translates to:
+  /// **'Layar terminal bergoyang sebentar. Tidak bergoyang bila animasi dikurangi di pengaturan HP.'**
+  String get settingsBellShakeDesc;
+
   /// Label saklar foreground service.
   ///
   /// In id, this message translates to:
@@ -2298,6 +2322,42 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Bulatan'**
   String get settingsHandleDot;
+
+  /// Label pilihan bentuk kursor terminal.
+  ///
+  /// In id, this message translates to:
+  /// **'Bentuk kursor'**
+  String get settingsCursorShape;
+
+  /// Bentuk kursor: kotak penuh.
+  ///
+  /// In id, this message translates to:
+  /// **'Blok'**
+  String get settingsCursorBlock;
+
+  /// Bentuk kursor: garis di bawah huruf.
+  ///
+  /// In id, this message translates to:
+  /// **'Garis bawah'**
+  String get settingsCursorUnderline;
+
+  /// Bentuk kursor: garis tegak di kiri huruf.
+  ///
+  /// In id, this message translates to:
+  /// **'Garis tegak'**
+  String get settingsCursorBar;
+
+  /// Label saklar kursor terminal berkedip.
+  ///
+  /// In id, this message translates to:
+  /// **'Kursor berkedip'**
+  String get settingsCursorBlinkLabel;
+
+  /// Keterangan saklar kursor berkedip.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak berkedip bila animasi dikurangi di pengaturan HP.'**
+  String get settingsCursorBlinkDesc;
 
   /// Penjelasan di dialog keluar dari terminal dengan pilihan tetap terhubung.
   ///
