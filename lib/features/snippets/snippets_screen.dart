@@ -332,10 +332,10 @@ class _SnippetsScreenState extends ConsumerState<SnippetsScreen> {
                       child: Text(l.navSnippets, style: TermulText.h1.copyWith(color: TermulPalette.ink)),
                     ),
                   ),
-                  TermulIconButton(icon: TermulIconName.more, label: 'Kelola snippet', onPressed: () => _manage(all)),
+                  TermulIconButton(icon: TermulIconName.moreVertical, label: 'Kelola snippet', onPressed: () => _manage(all)),
                   const SizedBox(width: TermulSpacing.space3),
                   TermulIconButton(
-                    icon: TermulIconName.plus,
+                    icon: TermulIconName.add,
                     label: l.snippetsAdd,
                     tone: IconButtonTone.accent,
                     onPressed: _create,
@@ -483,7 +483,7 @@ class _Empty extends StatelessWidget {
         const SizedBox(height: TermulSpacing.space8),
         TermulButton(
           label: l.snippetsAdd,
-          icon: TermulIconName.plus,
+          icon: TermulIconName.add,
           size: TermulButtonSize.lg,
           variant: TermulButtonVariant.primary,
           onPressed: onAdd,
@@ -568,7 +568,7 @@ class _SortRow extends StatelessWidget {
               child: const SizedBox(
                 width: TermulSize.tapMin,
                 height: TermulSize.tapMin,
-                child: Center(child: TermulIcon(TermulIconName.grip, size: 20, color: TermulPalette.inkMuted)),
+                child: Center(child: TermulIcon(TermulIconName.dragHandle, size: 20, color: TermulPalette.inkMuted)),
               ),
             ),
           ),
@@ -598,9 +598,9 @@ class _SortRow extends StatelessWidget {
           if (snippet.favorite)
             const Padding(
               padding: EdgeInsets.only(right: TermulSpacing.space2),
-              child: TermulIcon(TermulIconName.star, size: 16, color: TermulPalette.accent, filled: true),
+              child: TermulIcon(TermulIconName.favorite, size: 16, color: TermulPalette.accent, filled: true),
             ),
-          TermulIconButton(icon: TermulIconName.trash, label: l.snippetDeleteLabel(snippet.title), onPressed: onDelete),
+          TermulIconButton(icon: TermulIconName.delete, label: l.snippetDeleteLabel(snippet.title), onPressed: onDelete),
         ],
       ),
     );

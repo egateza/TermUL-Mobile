@@ -171,7 +171,7 @@ class _HoldMenuState extends State<_HoldMenu> {
                     Expanded(
                       child: _Tile(
                         label: l.terminalMenuSnippets,
-                        icon: TermulIconName.snippets,
+                        icon: TermulIconName.snippet,
                         iconColor: TermulPalette.accent,
                         onPressed: () => _pick(TerminalMenuAction.snippets),
                       ),
@@ -219,7 +219,7 @@ class _HoldMenuState extends State<_HoldMenu> {
                       onPressed: () => _pick(TerminalMenuAction.shareTranscript),
                     ),
                     _Row(
-                      icon: TermulIconName.sun,
+                      icon: TermulIconName.keepAwake,
                       label: l.terminalMenuKeepOn,
                       description: _keepOn ? l.terminalMenuKeepOnOn : l.terminalMenuKeepOnOff,
                       divider: true,
@@ -230,7 +230,7 @@ class _HoldMenuState extends State<_HoldMenu> {
                       },
                     ),
                     _Row(
-                      icon: TermulIconName.eraser,
+                      icon: TermulIconName.clear,
                       label: l.terminalMenuClear,
                       description: widget.canClear ? l.terminalMenuClearBody : l.terminalMenuClearUnavailable,
                       divider: true,

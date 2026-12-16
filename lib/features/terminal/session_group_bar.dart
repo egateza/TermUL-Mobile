@@ -329,7 +329,7 @@ class SessionGroupBar extends ConsumerWidget {
           if (members.length < 3) ...[
             const SizedBox(width: TermulSpacing.space2),
             TermulIconButton(
-              icon: TermulIconName.plus,
+              icon: TermulIconName.add,
               label: AppLocalizations.of(context).sessionsAdd,
               onPressed: onAdd,
             ),
@@ -627,7 +627,7 @@ class _AllGroupSessions extends ConsumerWidget {
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: onAdd,
-                icon: const TermulIcon(TermulIconName.plus, size: 18),
+                icon: const TermulIcon(TermulIconName.add, size: 18),
                 label: Text(l.sessionsAdd),
               ),
             ),

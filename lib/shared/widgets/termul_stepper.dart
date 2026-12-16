@@ -38,7 +38,7 @@ class TermulStepper extends StatelessWidget {
           Expanded(
             child: Text(label, style: TermulText.body.copyWith(color: TermulPalette.ink)),
           ),
-          _StepButton(icon: TermulIconName.minus, label: decrementLabel, onPressed: onDecrement),
+          _StepButton(icon: TermulIconName.remove, label: decrementLabel, onPressed: onDecrement),
           Semantics(
             liveRegion: true,
             label: '$label: $valueText',
@@ -52,7 +52,7 @@ class TermulStepper extends StatelessWidget {
               ),
             ),
           ),
-          _StepButton(icon: TermulIconName.plus, label: incrementLabel, onPressed: onIncrement),
+          _StepButton(icon: TermulIconName.add, label: incrementLabel, onPressed: onIncrement),
         ],
       ),
     );

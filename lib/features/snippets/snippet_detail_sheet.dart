@@ -191,7 +191,7 @@ class _DetailSheetState extends State<_DetailSheet> {
                   ),
                   if (widget.canManage)
                     TermulIconButton(
-                      icon: TermulIconName.trash,
+                      icon: TermulIconName.delete,
                       label: l.actionDelete,
                       onPressed: () => Navigator.of(context).pop(SnippetDetailResult.delete),
                     ),

@@ -987,7 +987,7 @@ class _Header extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: TermulSpacing.space1,
                     children: [
-                      const TermulIcon(TermulIconName.sun, size: 14, color: TermulPalette.inkSoft),
+                      const TermulIcon(TermulIconName.keepAwake, size: 14, color: TermulPalette.inkSoft),
                       Text(l.terminalKeepOnChip, style: TermulText.caption.copyWith(color: TermulPalette.inkSoft)),
                     ],
                   ),

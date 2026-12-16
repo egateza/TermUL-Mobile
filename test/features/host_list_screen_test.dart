@@ -240,7 +240,7 @@ void main() {
   group('penanda favorit', () {
     Finder star(String hostName) => find.descendant(
       of: find.widgetWithText(HostRow, hostName),
-      matching: find.byWidgetPredicate((w) => w is TermulIcon && w.name == TermulIconName.star),
+      matching: find.byWidgetPredicate((w) => w is TermulIcon && w.name == TermulIconName.favorite),
     );
 
     testWidgets('hanya host favorit yang berbintang, dan bintang ikut hilang saat favorit dicabut', (tester) async {

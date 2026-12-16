@@ -145,7 +145,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
     final items = [
-      NavItem(id: 'hosts', label: l.navHosts, icon: TermulIconName.hosts),
+      NavItem(id: 'hosts', label: l.navHosts, icon: TermulIconName.host),
       NavItem(
         id: 'sessions',
         label: l.navSessions,
@@ -153,9 +153,9 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
         badge: sessions,
         semanticLabel: sessions > 0 ? l.hostsOpenSessions(sessions) : null,
       ),
-      NavItem(id: 'snippets', label: l.navSnippets, icon: TermulIconName.snippets),
+      NavItem(id: 'snippets', label: l.navSnippets, icon: TermulIconName.snippet),
       // Merah api (tier 3) supaya tab Streak mencolok dibanding tab lain; permintaan pemilik 2026-10-17.
-      NavItem(id: 'streak', label: l.navStreak, icon: TermulIconName.flame, highlight: TermulPalette.level3),
+      NavItem(id: 'streak', label: l.navStreak, icon: TermulIconName.strike, highlight: TermulPalette.level3),
       NavItem(
         id: 'settings',
         label: l.navSettings,

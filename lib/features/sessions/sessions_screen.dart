@@ -338,7 +338,7 @@ class _MultiSessionGroup extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Icon(expanded ? Icons.expand_less : Icons.expand_more, color: TermulPalette.inkMuted),
+                      TermulIcon(expanded ? TermulIconName.chevronUp : TermulIconName.chevronDown, size: 24, color: TermulPalette.inkMuted),
                     ],
                   ),
                 ),

@@ -302,7 +302,7 @@ class _RowSection extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       spacing: TermulSpacing.space3,
                       children: [
-                        if (!full) const TermulIcon(TermulIconName.plus, size: 18, color: TermulPalette.accent),
+                        if (!full) const TermulIcon(TermulIconName.add, size: 18, color: TermulPalette.accent),
                         Text(
                           full ? l.quickKeysFull : l.quickKeysAdd,
                           style: TermulText.body.copyWith(
@@ -350,7 +350,7 @@ class _KeyRow extends StatelessWidget {
               child: const SizedBox(
                 width: TermulSize.tapMin,
                 height: TermulSize.tapMin,
-                child: Center(child: TermulIcon(TermulIconName.grip, size: 20, color: TermulPalette.inkMuted)),
+                child: Center(child: TermulIcon(TermulIconName.dragHandle, size: 20, color: TermulPalette.inkMuted)),
               ),
             ),
           ),

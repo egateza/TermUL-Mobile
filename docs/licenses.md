@@ -10,6 +10,7 @@ Dihasilkan dari `pubspec.lock` pada 2026-10-15. Setiap paket hosted diperiksa du
 - Font (dibundel di `assets/fonts`, diambil dari repo google/fonts commit `94301472b4d809299b4775bc6502592b83dd6934`, berkas lisensi dibaca): IBM Plex Sans (`IBMPlexSans-Variable.ttf`, SIL OFL 1.1, hak cipta IBM Corp., nama font cadangan "Plex") dan JetBrains Mono (`JetBrainsMono-Variable.ttf`, SIL OFL 1.1, JetBrains Mono Project Authors). Berkas lisensi: `assets/fonts/OFL-*.txt`. Font dipakai tanpa modifikasi.
   - sha256 `IBMPlexSans-Variable.ttf`: `3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3`
   - sha256 `JetBrainsMono-Variable.ttf`: `48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda`
+- Ikon (2026-12-16): paket **Termul Line** dari prototipe milik pemilik `termul-icon-pack` (`packs/termul-line.js`), dibuat untuk TermUL; tidak ada dependensi baru (dirender dengan `path_drawing`). Data path dihasilkan oleh `tool/gen_icons.mjs` ke `lib/shared/widgets/termul_icons.g.dart`. Ikon logo OS di paket adalah bentuk sederhana, bukan logo resmi (catatan paket); belum dipakai di layar mana pun.
 - Belum diverifikasi: paket yang belum ditambahkan, dan apakah paket platform non-Android ikut masuk APK.
 - Perbarui berkas ini setiap `pubspec.lock` berubah.
 

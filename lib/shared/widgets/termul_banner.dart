@@ -38,7 +38,7 @@ class TermulBanner extends StatelessWidget {
         TermulPalette.line,
         TermulPalette.info,
         TermulPalette.inkSoft,
-        TermulIconName.shield,
+        TermulIconName.trusted,
       ),
       BannerTone.warn => (
         TermulPalette.accentBg,
@@ -59,7 +59,7 @@ class TermulBanner extends StatelessWidget {
         TermulPalette.iceLine,
         TermulPalette.ice,
         TermulPalette.inkSoft,
-        TermulIconName.shield,
+        TermulIconName.trusted,
       ),
       BannerTone.ok => (
         TermulPalette.okBg,

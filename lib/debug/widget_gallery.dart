@@ -75,7 +75,7 @@ class _WidgetGalleryState extends State<WidgetGallery> {
                     spacing: TermulSpacing.space3,
                     children: [
                       TermulIconButton(
-                        icon: TermulIconName.plus,
+                        icon: TermulIconName.add,
                         label: 'Tambah host',
                         tone: IconButtonTone.accent,
                         onPressed: () {},
@@ -86,8 +86,8 @@ class _WidgetGalleryState extends State<WidgetGallery> {
                         tone: IconButtonTone.filled,
                         onPressed: () {},
                       ),
-                      TermulIconButton(icon: TermulIconName.trash, label: 'Hapus', onPressed: () {}),
-                      TermulIconButton(icon: TermulIconName.star, label: 'Favorit', pressed: true, onPressed: () {}),
+                      TermulIconButton(icon: TermulIconName.delete, label: 'Hapus', onPressed: () {}),
+                      TermulIconButton(icon: TermulIconName.favorite, label: 'Favorit', pressed: true, onPressed: () {}),
                     ],
                   ),
                 ],

@@ -241,7 +241,7 @@ class _ManagerSheetState extends ConsumerState<_ManagerSheet> {
             const SizedBox(height: TermulSpacing.space7),
             TermulButton(
               label: l.categoryAdd,
-              icon: TermulIconName.plus,
+              icon: TermulIconName.add,
               size: TermulButtonSize.lg,
               variant: TermulButtonVariant.primary,
               onPressed: () => _edit(null),
@@ -289,7 +289,7 @@ class _CategoryRow extends StatelessWidget {
               child: const SizedBox(
                 width: TermulSize.tapMin,
                 height: TermulSize.tapMin,
-                child: Center(child: TermulIcon(TermulIconName.grip, size: 20, color: TermulPalette.inkMuted)),
+                child: Center(child: TermulIcon(TermulIconName.dragHandle, size: 20, color: TermulPalette.inkMuted)),
               ),
             ),
           ),
@@ -307,7 +307,7 @@ class _CategoryRow extends StatelessWidget {
           ),
           TermulIconButton(icon: TermulIconName.edit, label: l.categoryEditLabel(category.name), onPressed: onEdit),
           TermulIconButton(
-            icon: TermulIconName.trash,
+            icon: TermulIconName.delete,
             label: l.categoryDeleteLabel(category.name),
             onPressed: onDelete,
           ),

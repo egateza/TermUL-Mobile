@@ -55,7 +55,7 @@ class SnippetCard extends StatelessWidget {
                 ),
                 if (snippet.favorite)
                   TermulIcon(
-                    TermulIconName.star,
+                    TermulIconName.favorite,
                     size: 16,
                     color: TermulPalette.accent,
                     label: l.snippetFavoriteLabel,

@@ -29,7 +29,7 @@ void main() {
     }
 
     testWidgets('TermulIconButton 44x44', (tester) async {
-      await pumpApp(tester, TermulIconButton(icon: TermulIconName.plus, label: 'Tambah host', onPressed: () {}));
+      await pumpApp(tester, TermulIconButton(icon: TermulIconName.add, label: 'Tambah host', onPressed: () {}));
       expect(tester.getSize(find.byType(TermulIconButton)), const Size(44, 44));
     });
 
@@ -149,7 +149,7 @@ void main() {
   });
 
   testWidgets('IconButton: label menjadi nama semantik dan tooltip', (tester) async {
-    await pumpApp(tester, TermulIconButton(icon: TermulIconName.plus, label: 'Tambah host', onPressed: () {}));
+    await pumpApp(tester, TermulIconButton(icon: TermulIconName.add, label: 'Tambah host', onPressed: () {}));
     expect(find.bySemanticsLabel('Tambah host'), findsWidgets);
     expect(find.byTooltip('Tambah host'), findsOneWidget);
   });
@@ -335,6 +335,24 @@ void main() {
       // Garis lurus (mis. minus) bertinggi nol, jadi "punya bentuk" = lebar atau tinggi tidak nol.
       final b = n.path.getBounds();
       expect(b.width > 0 || b.height > 0, isTrue, reason: n.name);
+    }
+  });
+
+  test('aksen ikon kuning hanya di warna netral', () {
+    expect(termulIconAccentFor(TermulPalette.ink), TermulPalette.accent);
+    expect(termulIconAccentFor(TermulPalette.inkMuted), TermulPalette.accent);
+    expect(termulIconAccentFor(TermulPalette.bad), TermulPalette.bad);
+    expect(termulIconAccentFor(TermulPalette.onAccent), TermulPalette.onAccent);
+    expect(termulIconAccentFor(TermulPalette.accent), TermulPalette.accent);
+  });
+
+  test('ikon yang dipakai aplikasi ada di paket Termul Line', () {
+    final ids = {for (final n in TermulIconName.values) n.id};
+    for (final id in [
+      'chevron-left', 'chevron-up', 'chevron-down', 'chevrons-right', 'remove', 'arrow-down', 'help',
+      'drag-handle', 'select-all', 'text-select', 'copy-text', 'share', 'keep-awake', 'more-vertical', 'strike',
+    ]) {
+      expect(ids, contains(id));
     }
   });
 

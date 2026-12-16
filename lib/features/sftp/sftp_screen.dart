@@ -1122,7 +1122,7 @@ class _EntryRow extends StatelessWidget {
                             shape: BoxShape.circle,
                             border: Border.all(color: TermulPalette.lineStrong),
                           ),
-                          child: const TermulIcon(TermulIconName.link, size: 9, color: TermulPalette.ink),
+                          child: const TermulIcon(TermulIconName.symlink, size: 9, color: TermulPalette.ink),
                         ),
                       ),
                   ],

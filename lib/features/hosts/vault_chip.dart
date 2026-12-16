@@ -44,7 +44,7 @@ class _VaultChipState extends ConsumerState<VaultChip> with WidgetsBindingObserv
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     if (lock.alwaysOpen) {
-      showTermulToastOn(messenger, l.vaultAlwaysOpenToast, icon: TermulIconName.lockOpen);
+      showTermulToastOn(messenger, l.vaultAlwaysOpenToast, icon: TermulIconName.unlock);
       return;
     }
     if (lock.tempOpen) {
@@ -61,7 +61,7 @@ class _VaultChipState extends ConsumerState<VaultChip> with WidgetsBindingObserv
     showTermulToastOn(
       messenger,
       ok ? l.vaultUnlockedToast : l.vaultUnlockFailedToast,
-      icon: ok ? TermulIconName.lockOpen : TermulIconName.lock,
+      icon: ok ? TermulIconName.unlock : TermulIconName.lock,
     );
   }
 
@@ -94,7 +94,7 @@ class _VaultChipState extends ConsumerState<VaultChip> with WidgetsBindingObserv
               mainAxisSize: MainAxisSize.min,
               spacing: TermulSpacing.space3,
               children: [
-                TermulIcon(open ? TermulIconName.lockOpen : TermulIconName.lock, size: 16, color: color),
+                TermulIcon(open ? TermulIconName.unlock : TermulIconName.lock, size: 16, color: color),
                 Text(open ? l.vaultChipOpen : l.vaultChipLocked, style: TermulText.caption.copyWith(color: color)),
               ],
             ),

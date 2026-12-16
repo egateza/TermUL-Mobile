@@ -91,7 +91,7 @@ class HostRow extends StatelessWidget {
                           ),
                           if (favorite) ...[
                             const SizedBox(width: TermulSpacing.space2),
-                            const TermulIcon(TermulIconName.star, size: 14, color: TermulPalette.accent, filled: true),
+                            const TermulIcon(TermulIconName.favorite, size: 14, color: TermulPalette.accent, filled: true),
                           ],
                         ],
                       ),

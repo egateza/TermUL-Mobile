@@ -99,12 +99,12 @@ class _HostListScreenState extends ConsumerState<HostListScreen> {
         SheetAction(label: l.actionEdit, icon: TermulIconName.edit, onSelected: () => _openForm(p)),
         SheetAction(
           label: fav ? l.actionUnfavorite : l.actionFavorite,
-          icon: TermulIconName.star,
+          icon: TermulIconName.favorite,
           onSelected: () => ref.read(hostRepositoryProvider).setFavorite(p.id, favorite: !fav),
         ),
         SheetAction(
           label: l.actionDelete,
-          icon: TermulIconName.trash,
+          icon: TermulIconName.delete,
           danger: true,
           onSelected: () => _confirmDelete(p),
         ),
@@ -246,7 +246,7 @@ class _HostListScreenState extends ConsumerState<HostListScreen> {
                     if (!typing)
                       TermulIconButton(
                         key: const ValueKey('landscape-add'),
-                        icon: TermulIconName.plus,
+                        icon: TermulIconName.add,
                         label: l.hostsAddHost,
                         tone: IconButtonTone.accent,
                         onPressed: _openForm,
@@ -309,7 +309,7 @@ class _HostListScreenState extends ConsumerState<HostListScreen> {
                     TermulIconButton(icon: TermulIconName.download, label: l.importAction, onPressed: _import),
                     const SizedBox(width: TermulSpacing.space3),
                     TermulIconButton(
-                      icon: TermulIconName.plus,
+                      icon: TermulIconName.add,
                       label: l.hostsAddHost,
                       tone: IconButtonTone.accent,
                       onPressed: _openForm,
@@ -519,7 +519,7 @@ class _Empty extends StatelessWidget {
             child: b,
           ),
         const SizedBox(height: TermulSpacing.space10),
-        Center(child: TermulIcon(TermulIconName.hosts, size: 40, color: TermulPalette.lineStrong)),
+        Center(child: TermulIcon(TermulIconName.host, size: 40, color: TermulPalette.lineStrong)),
         const SizedBox(height: TermulSpacing.space7),
         Text(
           l.hostsEmptyTitle,

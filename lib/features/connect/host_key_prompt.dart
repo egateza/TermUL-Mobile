@@ -83,7 +83,7 @@ class _HostKeyPromptState extends State<HostKeyPrompt> {
                       borderRadius: BorderRadius.circular(TermulRadius.radiusXl),
                       border: Border.all(color: _changed ? TermulPalette.badLine : TermulPalette.accentLine),
                     ),
-                    child: TermulIcon(_changed ? TermulIconName.warning : TermulIconName.shield, size: 28, color: tone),
+                    child: TermulIcon(_changed ? TermulIconName.warning : TermulIconName.trusted, size: 28, color: tone),
                   ),
                   const SizedBox(height: TermulSpacing.space7),
                   Semantics(
